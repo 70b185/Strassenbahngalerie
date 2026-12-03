@@ -1,0 +1,107 @@
+# Übergabe: Straßenbahngalerie
+
+Stand: 3. Dezember 2026 · Live: <https://70b185.github.io/Strassenbahngalerie/> · Repo: `70b185/Strassenbahngalerie` (öffentlich, Branch `main`)
+
+## Worum es geht
+
+Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetriebe rund um Wien), gedacht für **einen Menschen mit Behinderung, der jeden Tag ein neues Bild ausdrucken möchte**. Es gibt keinen Dienst, der solche Bilder sinnvoll sammelt und so zeigt, dass man nicht überfordert wird. Daraus folgen die Leitlinien:
+
+- **Wenig Schrift, große Knöpfe, Bilder im Mittelpunkt.** Die Startseite muss ohne Lesen bedienbar sein.
+- **Ein vorsortierter Katalog** ähnlich der Google-Bildersuche: Rubriken, Fahrzeugtyp, Jahrzehnt, Sortierung.
+- **Nur Bilder, die wirklich dazugehören.** Lieber weniger als falsche.
+- **Bestmögliche Auflösung** für Druck und Download, auch wenn die Qualität sonst zweitrangig ist.
+- **Retro ist ein Schwerpunkt.** Die Gestaltung ist an Wien angelehnt und leicht retro: Wiener Rot, Creme, Wagner-Grün, ein Logo wie ein altes Zielschild, Rubriken wie Emailschilder. **Keine Logos der Wiener Linien** und kein Auftreten als offizielles Angebot.
+- Der Nutzer schreibt Deutsch, Antworten und Texte auf der Seite ebenfalls auf Deutsch.
+
+## Was die Seite kann
+
+- **Startseite:** großes *Bild des Tages*, je Tag stabil. Der Knopf **Drucken** druckt es auf eine A4-Seite, breite Bilder im Querformat, und zwar mit dem Original in voller Auflösung. **Anderes Bild** schlägt ein anderes vor. Gedruckte Bilder werden in `localStorage` (`sbg-printed`) gemerkt und nicht mehr vorgeschlagen. Bevorzugt werden Bilder mit mindestens 1.200 px Breite. Darunter liegen große Rubrik-Karten; Retro ist doppelt so breit und grün.
+- **Katalog** (`#k=<rubrik>`):
+  - Typ-Chips mit Mini-Vorschau (`t=`), Jahrzehnt-Zeitleiste (`j=`) und Sortierung (`s=` mit den Werten `old`, `new`, `typ`).
+  - Suche, Raster im Blocksatz, das beim Scrollen nachlädt.
+  - Alle Filter stehen in der Adresse, daher funktioniert der Zurück-Knopf.
+- **Großansicht:** Vorschau zuerst, dann 1920 px. Blättern mit Pfeiltasten oder Wischen, großer Druck-Knopf, ＋ legt das Bild auf die Druckliste.
+- **Druckliste:** 1, 2 oder 4 Bilder pro Seite (`localStorage` `sbg-basket`). Jeder Ausdruck trägt eine kleine Urheber- und Lizenzangabe.
+- **Rubriken:** Retro (alle Fotos bis 1989, automatisch über `maxYear`), Straßenbahn, U-Bahn, Autobus, Umland (Badner Bahn, S-Bahn, CAT, Regional- und Vertragsbusse), Oldtimer (Museum, Remise, Tramwaytag, Nostalgie; die Rubrik-ID heißt aus historischen Gründen `historisch`).
+- **Tipp für das Druckgerät:** Mit `chrome --kiosk-printing <URL>` druckt Chrome ohne Dialog.
+
+## Aufbau
+
+```
+index.html               Seite (Startseite, Katalog, Großansicht, Druckliste, SVG-Icons)
+assets/app.js            gesamte Oberflächenlogik (ES-Modul, kein Build-Schritt)
+assets/collect.js        Einsammeln und Klassifizieren; läuft in Node UND im Browser
+assets/style.css         Gestaltung inkl. @media print (A4, benannte Seite "quer")
+assets/icon.svg          Favicon
+scripts/build-index.mjs  erzeugt data/gallery.json (Optionen --quick, --no-openverse, --no-europeana)
+sources.json             gesamte Konfiguration der Quellen (siehe unten)
+data/gallery.json        erzeugtes Verzeichnis (~9 MB, wird vom Workflow committet)
+.github/workflows/update-gallery.yml   montags 03:17 UTC, manuell, und bei Push auf sources.json/collect.js/build-index.mjs
+.github/workflows/pages.yml            Veröffentlichung auf GitHub Pages bei jedem Push (und per Dispatch nach dem Update)
+```
+
+Die **Bilder liegen nicht im Repo.** Gespeichert sind nur Links, Lizenz, Urheber, Jahr, Typ und Rubriken. Fehlt `data/gallery.json`, lädt die Seite im Browser direkt eine kleine Live-Auswahl von Commons.
+
+### Datenfluss
+
+1. **Wikimedia Commons:** `crawlCommons` durchsucht die Kategorien aus `sources.json.commons` in die Breite (`depth`), mit 2 parallelen Anfragen, 250 ms Pause und Retry-After bei HTTP 429.
+2. **Openverse:** `crawlOpenverse` (Flickr u. a., ohne Wikimedia).
+3. **Europeana:** `crawlEuropeana` (historische Archivfotos, nur `reusability=open`).
+4. **Abschluss:** `finalize` ergänzt die Rubriken mit `maxYear` (Retro) und mischt stabil. `pack` erzeugt das kompakte Format.
+
+### Kompaktes Format in `gallery.json`
+
+- **Commons-Einträge:** `f` (Pfad unter `upload.wikimedia.org/wikipedia/commons/`), `ts` (Dateiname der 500px-Vorschau), `w`, `h`, `g` (Rubriken), `vt` (Fahrzeugtypen), `y` (Jahr) oder `dc` (Jahrzehnt), `a` (Urheber), `l` (Lizenz), `t` (Titel, nur wenn er vom Dateinamen abweicht).
+- **Andere Quellen:** `i`, `s`, `th`, `o`, `p`, `t` sowie `nd: 1`, wenn die Bildgröße unbekannt ist. Dann übernimmt die Kachel das Seitenverhältnis nach dem Laden.
+- **Rückverwandlung:** `unpack` macht daraus `{id, src, t, th, v, o, p, w, h, a, l, y, dc, vt, tabs}`. Dabei ist `v` die Großansicht mit 1920 px und `o` das Original für den Druck.
+
+### `sources.json`
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `tabs` | Rubriken mit `keywords` (Regex), `maxYear` für Retro |
+| `commons` | Kategorien: `tab`, `depth`, `strict` (allgemeine Kategorie: der **Bildtitel** muss ein Verkehrsmittel nennen, außer die Kategorie ist eine Fahrzeugtyp-Kategorie; die `tab` der Wurzel wird dann nicht vergeben) |
+| `relevance` | Stichworte für den Verkehrsbezug (für `strict` und Europeana) |
+| `types` | `fromCategories` (Typ aus Kategorienamen, z. B. `Vienna tram type E1` ergibt `E1`), `rules` (Typ aus Titel-Wörtern); beide mit `tab`, sodass der Typ die Rubrik setzt; dazu `aliases` |
+| `exclude` / `excludeFiles` | Regex für Unterkategorien bzw. Dateinamen (andere Städte, Fernzüge, Netzpläne, Fahrpläne, Logos …) |
+| `openverse`, `europeana` | Suchbegriffe; `mustMatch` bzw. `mustMatchPlace` erzwingen einen Wien-Bezug; Rubrik der Suche nur als Rückfall |
+
+## Aktueller Stand der Daten
+
+Letzter vollständiger Durchgang (16:32 UTC): **21.288 Bilder**.
+
+- **Quellen:** Commons 19.363, Flickr 1.890, Europeana 34.
+- **Rubriken:** Straßenbahn ~15.000, U-Bahn ~4.500, Retro ~3.500, Oldtimer ~2.500, Umland ~1.900, Autobus ~1.600.
+- **Prüfungen:** Retro enthält nur Bilder bis 1989, es gibt keine Duplikate, 15.000 Bilder haben mindestens 1.200 px Breite.
+- **Läuft gerade:** ein Durchgang mit den bereinigten Bildadressen (siehe unten).
+
+Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich: Startseite, Anderes Bild, Drucken, gedruckte Bilder merken, alle Rubriken, Typ- und Jahrzehnt-Filter, alle Sortierungen, Suche, Nachladen, Großansicht, Druckliste mit 1, 2 und 4 Bildern pro Seite, Zurück-Knopf, Desktop und Handy, keine JS-Fehler.
+
+## Wichtige Erkenntnisse und Fallstricke
+
+- **Wikimedia hängt `?utm_source=…` an Bildadressen** (`url`, `thumburl`). Weil die Adressen zusammengesetzt werden, zerstörte das alle Commons-Bilder. Seit Commit `36eb0a5` entfernt `stripQuery` den Zusatz beim Einsammeln *und* in `unpack`, also auch für ältere Verzeichnisse. Ändert sich das Adressformat wieder, zuerst hier nachsehen.
+- **Commons drosselt** bei zu vielen parallelen Anfragen (HTTP 429). Fehlgeschlagene Kategorien fehlen dann stillschweigend. Deshalb nach jedem Durchgang im Log nach `! … HTTP 429` suchen.
+- **Commons-Kategorien sind tückisch:**
+  - „Historical trams in Vienna“ enthält ganze Typ-Kategorien wie E1 oder c4 mit neuen Fotos. Deshalb gibt es *Oldtimer* statt „Historisch“.
+  - Der historische Tram-Typ „D“ ist nicht der Flexity, der hat einen eigenen Regel-Typ „Flexity (D)“.
+  - „U1“ ist sowohl ein Fahrzeugtyp als auch ein Linienname.
+- **Nachtbus-Muster** wie `N\d` verwechselten den Stadtbahn-Typ N1 mit einem Bus und wurden entfernt.
+- **Europeana** liefert vor allem Treffer außerhalb Wiens (z. B. Graz). Der Ortsfilter lässt nur wenig durch. Schwedische Titel („Spårvagn i Wien“) fallen derzeit am `relevance`-Filter durch. Man könnte dort `spårv` ergänzen.
+- **Die Arbeitsumgebung von Claude** erreicht weder Wikimedia noch github.io (Proxy). Getestet wird mit Mocks (`fetch` ersetzen) und Playwright, wobei Bildanfragen auf lokale Platzhalter umgeleitet werden. `gh` funktioniert, Repo-Secrets lassen sich darüber aber **nicht** setzen (HTTP 403).
+
+## Offene Punkte
+
+1. **API-Schlüssel kommen nicht an.** Im Log des Durchgangs vom 3. 12., 16:16 Uhr, waren `EUROPEANA_KEY`, `OPENVERSE_CLIENT_ID` und `OPENVERSE_CLIENT_SECRET` **leer**. Die Openverse-Zeile „mit Zugangsschlüssel“ fehlt. Bitte prüfen, ob sie als *Repository secrets* unter *Settings → Secrets and variables → Actions* mit genau diesen Namen angelegt sind, nicht als Environment-, Codespaces- oder Dependabot-Secrets. Der Europeana-Schlüssel ist öffentlich und könnte auch in `sources.json`; das braucht aber die ausdrückliche Zustimmung des Nutzers.
+2. **Etwa 300 Bilder ohne Rubrik** (Titel nur aus Nummern) erscheinen nur unter „Alle“.
+3. **Für den Druck** würden größere Flickr-Fassungen helfen (Openverse liefert meist ~1024 px). Wikimedia-Originale über 40 MP (133 Stück) brauchen beim Drucken lange; nach 25 s greift der Rückfall auf die 1920-px-Fassung.
+4. **Mögliche Erweiterungen:**
+   - mehr Retro-Quellen, z. B. Wien Museum Online-Sammlung (CC0, aber ohne bekannte API) oder ÖNB Labs
+   - Openverse-Suchen nach Fahrzeugtypen
+   - ein „Lieblings“-Merker
+   - eine eigene Ansicht „schon gedruckt“
+
+## Arbeitsweise
+
+- Commits enden mit `Co-Authored-By`/`Claude-Session`. Direkt auf `main` pushen ist üblich. Vorher `git pull --rebase`, weil der Workflow `data/gallery.json` committet.
+- Ein Push auf `sources.json`, `assets/collect.js` oder `scripts/build-index.mjs` startet einen neuen Durchgang (ca. 15–25 min) und bricht einen laufenden ab.
+- Lokal testen mit `npm run build:quick` (braucht Netz zu Wikimedia) und `npm run serve`.
