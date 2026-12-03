@@ -97,7 +97,7 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 
 ## Offene Punkte
 
-1. **API-Schlüssel kommen nicht an.** Im Log des Durchgangs vom 3. 12., 16:16 Uhr, waren `EUROPEANA_KEY`, `OPENVERSE_CLIENT_ID` und `OPENVERSE_CLIENT_SECRET` **leer**. Die Openverse-Zeile „mit Zugangsschlüssel“ fehlt. Bitte prüfen, ob sie als *Repository secrets* unter *Settings → Secrets and variables → Actions* mit genau diesen Namen angelegt sind, nicht als Environment-, Codespaces- oder Dependabot-Secrets. Der Europeana-Schlüssel ist öffentlich und könnte auch in `sources.json`; das braucht aber die ausdrückliche Zustimmung des Nutzers.
+1. **API-Schlüssel:** Seit dem 3. 12. abends kommen alle Schlüssel an; das Log zeigt dazu „Europeana-Schlüssel gesetzt: ja“ und „Openverse: mit Zugangsschlüssel“. Openverse erlaubt mit Zugang höchstens 50 Treffer pro Seite; bei 200 kamen 0 Bilder zurück. Lehnt Openverse den Zugang ab, macht der Crawler ohne Schlüssel weiter und schreibt das ins Log. Der Zugang bringt kaum mehr Treffer (~1.700 statt ~1.900), weil Openverse die Treffer pro Suche begrenzt. Mehr Bilder gäbe es nur über zusätzliche Suchbegriffe.
 2. **Etwa 300 Bilder ohne Rubrik** (Titel nur aus Nummern) erscheinen nur unter „Alle“.
 3. **Für den Druck** würden größere Flickr-Fassungen helfen (Openverse liefert meist ~1024 px). Wikimedia-Originale über 40 MP (133 Stück) brauchen beim Drucken lange; nach 25 s greift der Rückfall auf die 1920-px-Fassung.
 4. **Mögliche Erweiterungen:**
