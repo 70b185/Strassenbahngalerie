@@ -1,0 +1,12 @@
+{
+  "name": "strassenbahngalerie",
+  "private": true,
+  "type": "module",
+  "description": "Bildergalerie der Wiener Verkehrsmittel (Wiener Linien)",
+  "scripts": {
+    "build": "node scripts/build-index.mjs",
+    "build:quick": "node scripts/build-index.mjs --quick",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=18" }
+}

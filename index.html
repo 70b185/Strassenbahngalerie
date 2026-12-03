@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Straßenbahngalerie · Wiener Verkehrsmittel</title>
+  <meta name="description" content="Bilder von Straßenbahnen, U-Bahnen und Autobussen der Wiener Linien – ansehen und ausdrucken.">
+  <meta name="theme-color" content="#faf7f2">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-alle" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+      <symbol id="i-strassenbahn" viewBox="0 0 24 24"><path d="M9 2.5h6M12 2.5 10.5 6"/><rect x="5" y="6" width="14" height="13" rx="3.5"/><path d="M5 12.5h14M8.5 21.5 10 19M15.5 21.5 14 19"/><circle cx="9" cy="16" r=".6"/><circle cx="15" cy="16" r=".6"/></symbol>
+      <symbol id="i-ubahn" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 7.5v5a3.5 3.5 0 0 0 7 0v-5"/></symbol>
+      <symbol id="i-autobus" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="14" rx="3"/><path d="M3.5 11h17M8 18v2.5M16 18v2.5M3.5 7.5h17"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/></symbol>
+      <symbol id="i-historisch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3c4.5 0 6.5 10 11 10h3M3.5 17h3c1.6 0 2.8-1.2 3.8-2.8M13.7 9.8C14.7 8.2 15.9 7 17.5 7h3M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+      <symbol id="i-l1" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="12" rx=".8"/></symbol>
+      <symbol id="i-l2" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="5" rx=".8"/><rect x="8.5" y="13" width="7" height="5" rx=".8"/></symbol>
+      <symbol id="i-l4" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.3" y="6" width="3.2" height="5" rx=".6"/><rect x="12.5" y="6" width="3.2" height="5" rx=".6"/><rect x="8.3" y="13" width="3.2" height="5" rx=".6"/><rect x="12.5" y="13" width="3.2" height="5" rx=".6"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="bar">
+    <a class="brand" href="#" aria-label="Straßenbahngalerie – Startseite">
+      <span class="brand-mark"><svg><use href="#i-strassenbahn"/></svg></span>
+      <span class="brand-name">Straßenbahngalerie</span>
+    </a>
+
+    <nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
+
+    <div class="tools">
+      <label class="search" id="search">
+        <svg><use href="#i-search"/></svg>
+        <input type="search" id="q" placeholder="Suchen" aria-label="Bilder durchsuchen" autocomplete="off">
+      </label>
+      <button class="icon-btn" id="shuffle" title="Neu mischen" aria-label="Neu mischen"><svg><use href="#i-shuffle"/></svg></button>
+      <button class="icon-btn basket-btn" id="basket-btn" title="Druckliste" aria-label="Druckliste öffnen">
+        <svg><use href="#i-print"/></svg><span class="badge" id="basket-count" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="progress" id="progress" hidden><span></span></div>
+
+  <main>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="empty" id="empty" hidden>
+      <svg><use href="#i-search"/></svg>
+      <p>Keine Bilder gefunden</p>
+    </div>
+    <div id="sentinel"></div>
+  </main>
+
+  <footer class="foot">
+    <span id="stats"></span>
+    <span>Fotos: Wikimedia Commons &amp; Openverse – jeweilige Urheber:innen, freie Lizenzen.</span>
+    <span>Kein offizielles Angebot der Wiener Linien.</span>
+  </footer>
+
+  <!-- Großansicht -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Bildansicht">
+    <div class="lb-stage">
+      <img class="lb-img lb-low" id="lb-low" alt="">
+      <img class="lb-img" id="lb-img" alt="">
+    </div>
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="Vorheriges Bild"><svg><use href="#i-left"/></svg></button>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="Nächstes Bild"><svg><use href="#i-right"/></svg></button>
+    <div class="lb-top">
+      <button class="icon-btn dark" id="lb-close" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="lb-bottom">
+      <div class="lb-caption">
+        <span class="lb-title" id="lb-title"></span>
+        <span class="lb-meta" id="lb-meta"></span>
+      </div>
+      <div class="lb-actions">
+        <a class="icon-btn dark" id="lb-source" target="_blank" rel="noopener" title="Quelle &amp; Lizenz" aria-label="Quelle und Lizenz"><svg><use href="#i-info"/></svg></a>
+        <a class="icon-btn dark" id="lb-original" target="_blank" rel="noopener" title="Original (beste Auflösung)" aria-label="Original in bester Auflösung öffnen"><svg><use href="#i-download"/></svg></a>
+        <button class="icon-btn dark" id="lb-add" title="Zur Druckliste" aria-label="Zur Druckliste hinzufügen"><svg><use href="#i-plus"/></svg></button>
+        <button class="pill-btn" id="lb-print"><svg><use href="#i-print"/></svg>Drucken</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Druckliste -->
+  <aside class="drawer" id="drawer" hidden aria-label="Druckliste">
+    <div class="drawer-head">
+      <strong>Druckliste</strong>
+      <button class="icon-btn" id="drawer-close" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="drawer-list" id="drawer-list"></div>
+    <p class="drawer-empty" id="drawer-empty">Tippe in der Großansicht auf <svg><use href="#i-plus"/></svg>, um Bilder zu sammeln.</p>
+    <div class="drawer-foot">
+      <div class="seg" id="layout" role="radiogroup" aria-label="Bilder pro Seite">
+        <button data-n="1" role="radio" aria-checked="true" title="1 Bild pro Seite"><svg><use href="#i-l1"/></svg></button>
+        <button data-n="2" role="radio" aria-checked="false" title="2 Bilder pro Seite"><svg><use href="#i-l2"/></svg></button>
+        <button data-n="4" role="radio" aria-checked="false" title="4 Bilder pro Seite"><svg><use href="#i-l4"/></svg></button>
+      </div>
+      <button class="icon-btn" id="drawer-clear" title="Liste leeren" aria-label="Liste leeren"><svg><use href="#i-trash"/></svg></button>
+      <button class="pill-btn" id="drawer-print"><svg><use href="#i-print"/></svg>Drucken</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- wird nur beim Drucken sichtbar -->
+  <div id="print-root" aria-hidden="true"></div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

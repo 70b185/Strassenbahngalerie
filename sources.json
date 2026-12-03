@@ -1,0 +1,328 @@
+{
+  "_info": "Konfiguration der Bildquellen. 'tabs' = Rubriken der Galerie. 'commons' = Wikimedia-Commons-Kategorien (depth = Tiefe der Unterkategorien, tab = Rubrik; ohne tab wird anhand von Stichworten zugeordnet, sonst nur unter 'Alle'). 'openverse' = Suchbegriffe für Openverse (frei lizenzierte Bilder von Flickr u. a.). 'exclude' = Muster für Unterkategorien/Titel, die übersprungen werden. 'excludeFiles' = Muster für Dateinamen, die nie aufgenommen werden.",
+  "defaultDepth": 4,
+  "maxPerRoot": 25000,
+  "minWidth": 200,
+  "tabs": [
+    {
+      "id": "strassenbahn",
+      "label": "Straßenbahn",
+      "keywords": [
+        "tram",
+        "straßenbahn",
+        "strassenbahn",
+        "bim",
+        "ulf",
+        "flexity",
+        "\\bE1\\b",
+        "\\bE2\\b",
+        "\\bc[3-6]\\b",
+        "linie (\\d{1,2}|[A-Z]|O|D)\\b(?![AB])"
+      ]
+    },
+    {
+      "id": "ubahn",
+      "label": "U-Bahn",
+      "keywords": [
+        "u-bahn",
+        "ubahn",
+        "metro",
+        "subway",
+        "underground",
+        "\\bU[1-6]\\b",
+        "silberpfeil",
+        "type v\\b",
+        "\\bv-wagen",
+        "type x\\b"
+      ]
+    },
+    {
+      "id": "autobus",
+      "label": "Autobus",
+      "keywords": [
+        "\\bbus",
+        "autobus",
+        "citaro",
+        "\\b\\d{1,3}[AB]\\b",
+        "nightline",
+        "\\bN\\d{1,2}\\b"
+      ]
+    },
+    {
+      "id": "historisch",
+      "label": "Historisch",
+      "keywords": [
+        "historic",
+        "historisch",
+        "museum",
+        "remise",
+        "oldtimer",
+        "tramwaytag",
+        "\\b1[89]\\d\\ds\\b",
+        "\\b19[0-8]\\d\\b"
+      ]
+    }
+  ],
+  "exclude": [
+    "badner bahn",
+    "lokalbahn",
+    "\\bWLB\\b",
+    "postbus",
+    "dr\\.? richard",
+    "blaguss",
+    "gschwindl",
+    "\\bÖBB\\b",
+    "s-bahn",
+    "railjet",
+    "\\bmaps?\\b",
+    "diagrams?",
+    "logos?\\b",
+    "icons?\\b",
+    "\\bSVG\\b",
+    "people of",
+    "employees",
+    " in (?!Vienna\\b|Wien\\b|the \\d|\\d|service\\b|use\\b|operation\\b|traffic\\b|winter\\b|snow\\b|night\\b)",
+    "airport",
+    "hop-on",
+    "sightseeing",
+    "\\bcoach",
+    "flixbus",
+    "taxi",
+    "fiaker",
+    "trains? in vienna",
+    "railway station"
+  ],
+  "commons": [
+    {
+      "title": "Trams in Vienna",
+      "tab": "strassenbahn"
+    },
+    {
+      "title": "Tram transport in Vienna",
+      "tab": "strassenbahn",
+      "depth": 3
+    },
+    {
+      "title": "Tram lines in Vienna",
+      "tab": "strassenbahn",
+      "depth": 2
+    },
+    {
+      "title": "Tram stops in Vienna",
+      "tab": "strassenbahn",
+      "depth": 2
+    },
+    {
+      "title": "Tram depots in Vienna",
+      "tab": "strassenbahn",
+      "depth": 2
+    },
+    {
+      "title": "Historical trams in Vienna",
+      "tab": "historisch"
+    },
+    {
+      "title": "Tramwaytag",
+      "tab": "historisch",
+      "depth": 2
+    },
+    {
+      "title": "Remise (Vienna)",
+      "tab": "historisch",
+      "depth": 2
+    },
+    {
+      "title": "Verkehrsmuseum Remise",
+      "tab": "historisch",
+      "depth": 2
+    },
+    {
+      "title": "Vienna U-Bahn",
+      "tab": "ubahn",
+      "depth": 3
+    },
+    {
+      "title": "Rail vehicles of Vienna U-Bahn",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type U",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type U2",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type U11",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type V",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type X",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type T",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn type T1",
+      "tab": "ubahn"
+    },
+    {
+      "title": "Vienna U-Bahn stations",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U1 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U2 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U3 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U4 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U5 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Metro line U6 (Vienna)",
+      "tab": "ubahn",
+      "depth": 2
+    },
+    {
+      "title": "Wiener Linien buses",
+      "tab": "autobus"
+    },
+    {
+      "title": "Wiener Linien double-decker buses",
+      "tab": "autobus"
+    },
+    {
+      "title": "Wiener Linien Kutsenits buses",
+      "tab": "autobus"
+    },
+    {
+      "title": "Historical Wiener Linien buses",
+      "tab": "historisch"
+    },
+    {
+      "title": "Bus transport in Vienna",
+      "tab": "autobus",
+      "depth": 2
+    },
+    {
+      "title": "Wiener Linien",
+      "depth": 3
+    },
+    {
+      "title": "Wiener Stadtwerke Verkehrsbetriebe",
+      "depth": 3
+    }
+  ],
+  "openverse": {
+    "_info": "Openverse durchsucht frei lizenzierte Bilder (v. a. Flickr). Wikimedia wird hier ausgelassen, weil es oben schon direkt abgefragt wird. Treffer müssen 'mustMatch' im Titel/den Tags enthalten.",
+    "enabled": true,
+    "excludeSources": [
+      "wikimedia"
+    ],
+    "mustMatch": [
+      "wiener linien",
+      "wien",
+      "vienna",
+      "viena",
+      "vienne",
+      "wiedeń"
+    ],
+    "queries": [
+      {
+        "q": "Wiener Linien"
+      },
+      {
+        "q": "Wiener Linien Straßenbahn",
+        "tab": "strassenbahn"
+      },
+      {
+        "q": "Wien Straßenbahn",
+        "tab": "strassenbahn"
+      },
+      {
+        "q": "Vienna tram",
+        "tab": "strassenbahn"
+      },
+      {
+        "q": "Vienna tram ULF",
+        "tab": "strassenbahn"
+      },
+      {
+        "q": "Vienna Flexity tram",
+        "tab": "strassenbahn"
+      },
+      {
+        "q": "Wien U-Bahn",
+        "tab": "ubahn"
+      },
+      {
+        "q": "Vienna U-Bahn",
+        "tab": "ubahn"
+      },
+      {
+        "q": "Vienna metro train",
+        "tab": "ubahn"
+      },
+      {
+        "q": "Wiener Linien Bus",
+        "tab": "autobus"
+      },
+      {
+        "q": "Vienna bus Wiener Linien",
+        "tab": "autobus"
+      },
+      {
+        "q": "Wien Autobus",
+        "tab": "autobus"
+      },
+      {
+        "q": "Remise Verkehrsmuseum Wien",
+        "tab": "historisch"
+      },
+      {
+        "q": "Wien historische Straßenbahn",
+        "tab": "historisch"
+      }
+    ]
+  },
+  "excludeFiles": [
+    "badner bahn",
+    "lokalbahn",
+    "\\bWLB\\b",
+    "postbus",
+    "dr\\.? richard",
+    "blaguss",
+    "gschwindl",
+    "\\bÖBB\\b",
+    "railjet",
+    "flixbus",
+    "\\bmap\\b",
+    "netzplan",
+    "\\blogo\\b"
+  ]
+}
