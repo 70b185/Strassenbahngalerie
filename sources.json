@@ -571,7 +571,16 @@
     "\\bin (the )?netherlands\\b",
     "barneveld",
     "\\bkrak[oó]w\\b",
-    "\\bbudapest\\b"
+    "\\bbudapest\\b",
+    "\\bgraz\\b",
+    "nederland",
+    "spoorweg",
+    "torgau",
+    "fahrplan",
+    "beförderungsbedingungen",
+    "\\bprag(ue)?\\b",
+    "\\bbrno\\b",
+    "brünn"
   ],
   "relevance": [
     "tram",
@@ -741,8 +750,6 @@
       }
     ],
     "aliases": {
-      "D": "Flexity (D)",
-      "D1": "Flexity (D)",
       "Silberpfeil": "U"
     }
   },

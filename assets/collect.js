@@ -310,7 +310,8 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
         const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
         // Nur übernehmen, wenn Titel/Schlagworte erkennbar ein Verkehrsmittel oder die Wiener Linien nennen
         if (!tabs.size && !lower.includes('wiener linien')) continue;
-        if (q.tab) tabs.add(q.tab);
+        // Rubrik der Suche nur, wenn das Bild selbst keine eindeutige Rubrik hat
+        if (q.tab && !tabs.size) tabs.add(q.tab);
         const id = 'o:' + r.id;
         const existing = images.get(id);
         if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }
@@ -389,7 +390,7 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
         const id = 'e:' + it.id;
         const types = detectTypes(text, '', cfg);
         const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
-        if (q.tab) tabs.add(q.tab);
+        if (q.tab && !tabs.size) tabs.add(q.tab);
         const existing = images.get(id);
         if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }
         images.set(id, {
