@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [sources.json, assets/collect.js, scripts/build-index.mjs]
+    paths: [sources.json, assets/collect.js, scripts/build-index.mjs, .github/workflows/update-gallery.yml]
 
 permissions:
   contents: write
@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Bilder einsammeln
@@ -30,7 +30,10 @@ jobs:
           OPENVERSE_CLIENT_ID: ${{ secrets.OPENVERSE_CLIENT_ID }}
           OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
           EUROPEANA_KEY: ${{ secrets.EUROPEANA_KEY }}
-        run: node scripts/build-index.mjs
+        run: |
+          echo "Europeana-Schlüssel gesetzt: $([ -n "$EUROPEANA_KEY" ] && echo ja || echo NEIN)"
+          echo "Openverse-Zugang gesetzt:   $([ -n "$OPENVERSE_CLIENT_ID" ] && [ -n "$OPENVERSE_CLIENT_SECRET" ] && echo ja || echo NEIN)"
+          node scripts/build-index.mjs
       - name: Änderungen speichern
         run: |
           git config user.name "github-actions[bot]"
@@ -40,7 +43,11 @@ jobs:
             echo "Keine Änderungen."
           else
             git commit -m "Bildersammlung aktualisiert ($(date -u +%Y-%m-%d))"
-            git push
+            # Während des Sammelns kann jemand anderes gepusht haben
+            for i in 1 2 3; do
+              git pull --rebase -X theirs origin main && git push && break
+              sleep 10
+            done
           fi
       - name: Seite neu veröffentlichen
         if: success()
