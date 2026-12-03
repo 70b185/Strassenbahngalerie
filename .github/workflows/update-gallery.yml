@@ -29,6 +29,7 @@ jobs:
         env:
           OPENVERSE_CLIENT_ID: ${{ secrets.OPENVERSE_CLIENT_ID }}
           OPENVERSE_CLIENT_SECRET: ${{ secrets.OPENVERSE_CLIENT_SECRET }}
+          EUROPEANA_KEY: ${{ secrets.EUROPEANA_KEY }}
         run: node scripts/build-index.mjs
       - name: Änderungen speichern
         run: |

@@ -17,7 +17,26 @@ export function compileSources(src) {
     excludeRx: rx(src.exclude),
     excludeFilesRx: rx(src.excludeFiles),
     tabRx: (src.tabs || []).map((t) => ({ id: t.id, rx: rx(t.keywords) })),
+    relevanceRx: rx(src.relevance),
+    typeCats: (src.types?.fromCategories || []).map((t) => ({ ...t, rx: new RegExp(t.pattern, 'i') })),
+    typeRules: (src.types?.rules || []).map((t) => ({ ...t, rx: new RegExp(t.rx, 'i') })),
   };
+}
+
+/** Hat der Text erkennbar mit Verkehrsmitteln zu tun? */
+export function isRelevant(text, cfg) {
+  return !cfg.relevanceRx?.length || cfg.relevanceRx.some((r) => r.test(text));
+}
+
+/** Fahrzeugtypen aus Titel und (optional) Kategoriename. */
+export function vehicleTypes(text, catName, cfg) {
+  const out = new Set();
+  for (const t of cfg.typeCats || []) {
+    const m = catName && catName.match(t.rx);
+    if (m) out.add(t.label || `${t.prefix || ''}${m[1]}`.trim());
+  }
+  for (const t of cfg.typeRules || []) if (t.rx.test(`${text} ${catName || ''}`)) out.add(t.label);
+  return [...out];
 }
 
 export function classify(text, cfg) {
@@ -46,6 +65,37 @@ function prettyTitle(fileTitle) {
     .replace(/_/g, ' ')
     .trim();
 }
+
+// ---------- Aufnahmejahr ----------
+
+const THIS_YEAR = new Date().getFullYear();
+const YEAR_RX = /(?<![\d,])(1[89]\d\d|20[0-4]\d)(?![\d,]|\.\d)/g;
+
+/** Erstes plausibles Jahr (1860 … heute) in einem Text. */
+export function yearIn(text = '') {
+  for (const m of String(text).matchAll(YEAR_RX)) {
+    const y = +m[1];
+    if (y >= 1860 && y <= THIS_YEAR) return y;
+  }
+  return null;
+}
+
+/** Jahr oder Jahrzehnt aus einem Commons-Kategorienamen, z. B. "2015 in tram transport in Vienna", "… in the 1990s". */
+export function yearFromCategory(name = '') {
+  let m = name.match(/^(\d{4}) in /) || name.match(/ (\d{4})$/) || name.match(/\((\d{4})\)$/);
+  if (m && +m[1] >= 1860 && +m[1] <= THIS_YEAR) return { y: +m[1] };
+  m = name.match(/\b(1[89]\d0|20[0-4]0)s\b/);
+  if (m) return { dc: +m[1] };
+  return null;
+}
+
+function mergeYear(rec, info) {
+  if (!info) return;
+  if (info.y && !rec.y) rec.y = info.y;
+  if (info.dc && !rec.y && !rec.dc) rec.dc = info.dc;
+}
+
+export const decadeOf = (r) => (r.y ? Math.floor(r.y / 10) * 10 : r.dc || null);
 
 async function getJson(url, { headers = {}, retries = 4 } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -132,7 +182,7 @@ function commonsRecord(f) {
     a: stripHtml(m.Artist?.value).slice(0, 120),
     l: stripHtml(m.LicenseShortName?.value),
     lu: m.LicenseUrl?.value || '',
-    d: stripHtml(m.DateTimeOriginal?.value).slice(0, 10),
+    y: yearIn(stripHtml(m.DateTimeOriginal?.value)) || yearIn(prettyTitle(f.title)),
     tabs: [],
   };
 }
@@ -169,6 +219,7 @@ export async function crawlCommons(cfg, { maxDepth, maxPerRoot, concurrency = 4,
             if (count >= limit) break;
             if (!IMAGE_MIME.test(f.info.mime) || f.info.width < (cfg.minWidth || 0)) continue;
             if (cfg.excludeFilesRx.some((r) => r.test(f.title))) continue;
+            if (root.strict && !isRelevant(`${f.title} ${catName}`, cfg)) continue;
             const id = 'c:' + f.title.replace(/^File:/, '');
             let rec = images.get(id);
             if (!rec) { rec = commonsRecord(f); images.set(id, rec); count++; }
@@ -176,6 +227,9 @@ export async function crawlCommons(cfg, { maxDepth, maxPerRoot, concurrency = 4,
             if (root.tab) tabs.add(root.tab);
             classify(`${f.title} ${catName}`, cfg).forEach((t) => tabs.add(t));
             rec.tabs = [...tabs];
+            mergeYear(rec, yearFromCategory(catName));
+            const vt = vehicleTypes(f.title, catName, cfg);
+            if (vt.length) rec.vt = [...new Set([...(rec.vt || []), ...vt])];
           }
           for (const s of subcats) {
             if (seen.has(s) || cfg.excludeRx.some((r) => r.test(s))) continue;
@@ -252,7 +306,8 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
           a: (r.creator || '').slice(0, 120),
           l: `CC ${String(r.license || '').toUpperCase()} ${r.license_version || ''}`.replace('CC CC0', 'CC0').replace('CC PDM', 'Public Domain').trim(),
           lu: r.license_url || '',
-          d: '',
+          y: yearIn(r.title) || yearIn(tagText),
+          vt: vehicleTypes(text, '', cfg),
           tabs: [...tabs],
         });
         added++;
@@ -266,6 +321,77 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
   return images;
 }
 
+// ---------- Europeana (historische Archivfotos) ----------
+
+export function licenseFromUrl(u = '') {
+  const s = String(u).toLowerCase();
+  if (s.includes('publicdomain/mark')) return 'Public Domain';
+  if (s.includes('publicdomain/zero')) return 'CC0';
+  const m = s.match(/licenses\/([a-z-]+)\/(\d\.\d)/);
+  if (m) return `CC ${m[1].toUpperCase()} ${m[2]}`;
+  if (s.includes('rightsstatements.org/vocab/noc')) return 'Kein Urheberrecht';
+  return 'Freie Lizenz';
+}
+
+const first = (v) => (Array.isArray(v) ? v[0] : v) || '';
+
+export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 600, log = () => {}, userAgent } = {}) {
+  const eu = cfg.europeana;
+  if (!eu?.enabled) return images;
+  const places = (eu.mustMatchPlace || []).map((s) => s.toLowerCase());
+  for (const q of eu.queries) {
+    let cursor = '*';
+    let added = 0;
+    for (let page = 0; page < (eu.maxPagesPerQuery || 10) && cursor; page++) {
+      const qs = new URLSearchParams({
+        wskey: key, query: q.q, reusability: 'open', media: 'true', thumbnail: 'true',
+        qf: 'TYPE:IMAGE', rows: '100', profile: 'standard', cursor,
+      });
+      let data;
+      try {
+        data = await getJson(`https://api.europeana.eu/record/v2/search.json?${qs}`, { headers: nodeHeaders(userAgent) });
+      } catch (e) {
+        log(`  ! Europeana "${q.q}": ${e.message}`);
+        break;
+      }
+      for (const it of data.items || []) {
+        const title = first(it.title) || first(it.dcTitleLangAware && Object.values(it.dcTitleLangAware)[0]);
+        const desc = [].concat(it.dcDescription || []).join(' ');
+        const text = `${title} ${desc}`;
+        const lower = text.toLowerCase();
+        if (places.length && !places.some((p) => lower.includes(p))) continue;
+        if (!isRelevant(text, cfg)) continue;
+        if (cfg.excludeFilesRx.some((rx) => rx.test(text))) continue;
+        const thumb = first(it.edmPreview);
+        const full = first(it.edmIsShownBy) || thumb;
+        if (!thumb) continue;
+        const id = 'e:' + it.id;
+        const tabs = new Set(classify(text, cfg));
+        if (q.tab) tabs.add(q.tab);
+        const existing = images.get(id);
+        if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }
+        images.set(id, {
+          id, src: 'europeana',
+          t: String(title || 'Ohne Titel').replace(/\s+/g, ' ').trim().slice(0, 160),
+          th: thumb, v: full, o: full,
+          p: it.guid || `https://www.europeana.eu/item${it.id}`,
+          w: 1200, h: 900, nd: true,
+          a: String(first(it.dcCreator) || first(it.dataProvider) || '').slice(0, 120),
+          l: licenseFromUrl(first(it.rights)),
+          y: yearIn(first(it.year)) || yearIn(title) || yearIn(desc),
+          vt: vehicleTypes(text, '', cfg),
+          tabs: [...tabs],
+        });
+        added++;
+      }
+      cursor = data.nextCursor;
+      await sleep(delayMs);
+    }
+    log(`» Europeana "${q.q}": ${added} neue Bilder, gesamt ${images.size}`);
+  }
+  return images;
+}
+
 // ---------- Kompaktes Speicherformat für data/gallery.json ----------
 
 const UPLOAD = 'https://upload.wikimedia.org/wikipedia/commons/';
@@ -274,7 +400,10 @@ export function pack(r) {
   const base = { w: r.w, h: r.h, g: r.tabs };
   if (r.a) base.a = r.a;
   if (r.l) base.l = r.l;
-  if (r.d) base.d = r.d;
+  if (r.vt?.length) base.vt = r.vt;
+  if (r.nd) base.nd = 1;
+  if (r.y) base.y = r.y;
+  else if (r.dc) base.dc = r.dc;
   if (r.src === 'commons' && r.o.startsWith(UPLOAD)) {
     const f = r.o.slice(UPLOAD.length);
     const out = { f, ...base };
@@ -296,16 +425,24 @@ export function unpack(x) {
     return {
       id: 'c:' + fileName, src: 'commons', t: x.t || prettyTitle(fileName), th, v, o,
       p: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(fileName.replace(/ /g, '_')),
-      w: x.w, h: x.h, a: x.a || '', l: x.l || '', d: x.d || '', tabs: x.g || [],
+      w: x.w, h: x.h, a: x.a || '', l: x.l || '', y: x.y || null, dc: x.dc || null, vt: x.vt || [], tabs: x.g || [],
     };
   }
-  return { id: x.i, src: x.s, t: x.t, th: x.th, v: x.o, o: x.o, p: x.p, w: x.w, h: x.h, a: x.a || '', l: x.l || '', d: x.d || '', tabs: x.g || [] };
+  return { id: x.i, src: x.s, t: x.t, th: x.th, v: x.o, o: x.o, p: x.p, w: x.w, h: x.h, a: x.a || '', l: x.l || '', y: x.y || null, dc: x.dc || null, vt: x.vt || [], nd: !!x.nd, tabs: x.g || [] };
 }
 
 // Stabil gemischte Reihenfolge, damit die Galerie abwechslungsreich ist
 // (sonst stünden Hunderte Bilder derselben Serie hintereinander).
-export function finalize(images) {
+export function finalize(images, cfg) {
   const arr = [...images.values()].filter((r) => r.th && r.w && r.h);
+  for (const t of cfg?.tabs || []) {
+    if (!t.maxYear) continue;
+    for (const r of arr) {
+      const d = decadeOf(r);
+      const old = r.y ? r.y <= t.maxYear : d != null && d + 9 <= t.maxYear;
+      if (old && !r.tabs.includes(t.id)) r.tabs = [...r.tabs, t.id];
+    }
+  }
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
   return arr.sort((a, b) => hash(a.id) - hash(b.id));
 }

@@ -4,9 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Straßenbahngalerie · Wiener Verkehrsmittel</title>
-  <meta name="description" content="Bilder von Straßenbahnen, U-Bahnen und Autobussen der Wiener Linien – ansehen und ausdrucken.">
-  <meta name="theme-color" content="#faf7f2">
+  <meta name="description" content="Bilder von Straßenbahnen, U-Bahnen und Autobussen in Wien und Umgebung – von früher bis heute, zum Ansehen und Ausdrucken.">
+  <meta name="theme-color" content="#f2e8d5">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -17,6 +20,10 @@
       <symbol id="i-ubahn" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 7.5v5a3.5 3.5 0 0 0 7 0v-5"/></symbol>
       <symbol id="i-autobus" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="14" rx="3"/><path d="M3.5 11h17M8 18v2.5M16 18v2.5M3.5 7.5h17"/><circle cx="7.5" cy="14.5" r=".6"/><circle cx="16.5" cy="14.5" r=".6"/></symbol>
       <symbol id="i-historisch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+      <symbol id="i-umland" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="13" rx="3"/><path d="M5 10h14M9 6.5h6M8.5 20.5l1.5-4M15.5 20.5l-1.5-4M6.5 20.5h11"/><circle cx="8.5" cy="13.3" r=".6"/><circle cx="15.5" cy="13.3" r=".6"/></symbol>
+      <symbol id="i-retro" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12.5" rx="2.5"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13" r="3.5"/><path d="M6 10h.1"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7.5 4.5v15M4 16l3.5 3.5L11 16M16.5 19.5v-15M13 8l3.5-3.5L20 8"/></symbol>
+      <symbol id="i-printed" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><path d="m9 15 2 2 4-4"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
       <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3c4.5 0 6.5 10 11 10h3M3.5 17h3c1.6 0 2.8-1.2 3.8-2.8M13.7 9.8C14.7 8.2 15.9 7 17.5 7h3M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/></symbol>
       <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></symbol>
@@ -34,29 +41,55 @@
     </defs>
   </svg>
 
-  <header class="bar">
-    <a class="brand" href="#" aria-label="Straßenbahngalerie – Startseite">
-      <span class="brand-mark"><svg><use href="#i-strassenbahn"/></svg></span>
-      <span class="brand-name">Straßenbahngalerie</span>
-    </a>
+  <header class="head">
+    <div class="flag" aria-hidden="true"></div>
+    <div class="bar">
+      <a class="brand" href="#" aria-label="Startseite">
+        <span class="brand-mark"><svg><use href="#i-strassenbahn"/></svg></span>
+        <span class="brand-name">Straßenbahn<wbr>galerie</span>
+        <span class="brand-city">Wien</span>
+      </a>
 
-    <nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
+      <nav class="tabs" id="tabs" aria-label="Kategorien"></nav>
 
-    <div class="tools">
-      <label class="search" id="search">
-        <svg><use href="#i-search"/></svg>
-        <input type="search" id="q" placeholder="Suchen" aria-label="Bilder durchsuchen" autocomplete="off">
-      </label>
-      <button class="icon-btn" id="shuffle" title="Neu mischen" aria-label="Neu mischen"><svg><use href="#i-shuffle"/></svg></button>
-      <button class="icon-btn basket-btn" id="basket-btn" title="Druckliste" aria-label="Druckliste öffnen">
-        <svg><use href="#i-print"/></svg><span class="badge" id="basket-count" hidden>0</span>
-      </button>
+      <div class="tools">
+        <label class="search catalog-only" id="search">
+          <svg><use href="#i-search"/></svg>
+          <input type="search" id="q" placeholder="Suchen" aria-label="Bilder durchsuchen" autocomplete="off">
+        </label>
+        <button class="icon-btn catalog-only" id="shuffle" title="Neu mischen" aria-label="Neu mischen"><svg><use href="#i-shuffle"/></svg></button>
+        <button class="icon-btn basket-btn" id="basket-btn" title="Druckliste" aria-label="Druckliste öffnen">
+          <svg><use href="#i-print"/></svg><span class="badge" id="basket-count" hidden>0</span>
+        </button>
+      </div>
+    </div>
+    <div class="facets catalog-only">
+      <div class="chips" id="chips" role="group" aria-label="Fahrzeugtyp"></div>
+      <div class="timeline-row">
+        <div class="timeline" id="timeline" role="group" aria-label="Jahrzehnte"></div>
+        <button class="sort-btn" id="sort" title="Reihenfolge ändern"><svg><use href="#i-sort"/></svg><span id="sort-label">Gemischt</span></button>
+      </div>
     </div>
   </header>
 
   <div class="progress" id="progress" hidden><span></span></div>
 
-  <main>
+  <!-- Startseite: Bild des Tages + große Rubrik-Karten -->
+  <section class="home" id="home" hidden>
+    <div class="today">
+      <button class="today-frame" id="today-open" aria-label="Bild des Tages groß ansehen">
+        <img id="today-img" alt="" referrerpolicy="no-referrer">
+        <span class="today-tag" id="today-tag"></span>
+      </button>
+      <div class="today-actions">
+        <button class="big-btn print" id="today-print"><svg><use href="#i-print"/></svg><span>Drucken</span></button>
+        <button class="big-btn" id="today-next"><svg><use href="#i-shuffle"/></svg><span>Anderes Bild</span></button>
+      </div>
+    </div>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <main class="catalog" id="catalog" hidden>
     <div class="grid" id="grid" aria-live="polite"></div>
     <div class="empty" id="empty" hidden>
       <svg><use href="#i-search"/></svg>
@@ -67,8 +100,8 @@
 
   <footer class="foot">
     <span id="stats"></span>
-    <span>Fotos: Wikimedia Commons &amp; Openverse – jeweilige Urheber:innen, freie Lizenzen.</span>
-    <span>Kein offizielles Angebot der Wiener Linien.</span>
+    <span>Fotos: Wikimedia Commons, Europeana &amp; Openverse – jeweilige Urheber:innen, freie Lizenzen.</span>
+    <span>Kein offizielles Angebot der Wiener Linien oder anderer Verkehrsbetriebe.</span>
   </footer>
 
   <!-- Großansicht -->
@@ -91,7 +124,7 @@
         <a class="icon-btn dark" id="lb-source" target="_blank" rel="noopener" title="Quelle &amp; Lizenz" aria-label="Quelle und Lizenz"><svg><use href="#i-info"/></svg></a>
         <a class="icon-btn dark" id="lb-original" target="_blank" rel="noopener" title="Original (beste Auflösung)" aria-label="Original in bester Auflösung öffnen"><svg><use href="#i-download"/></svg></a>
         <button class="icon-btn dark" id="lb-add" title="Zur Druckliste" aria-label="Zur Druckliste hinzufügen"><svg><use href="#i-plus"/></svg></button>
-        <button class="pill-btn" id="lb-print"><svg><use href="#i-print"/></svg>Drucken</button>
+        <button class="pill-btn big" id="lb-print"><svg><use href="#i-print"/></svg>Drucken</button>
       </div>
     </div>
   </div>
