@@ -309,7 +309,8 @@ function tile(r, i) {
   img.onerror = () => b.remove();
   img.src = r.th;
   b.append(img);
-  const info = [yearText(r), r.vt[0]].filter(Boolean).join(' · ');
+  const typ = state.type && r.vt.includes(state.type) ? state.type : r.vt[0];
+  const info = [yearText(r), typ].filter(Boolean).join(' · ');
   if (info) b.append(Object.assign(document.createElement('span'), { className: 'info', textContent: info }));
   if (state.printed.has(r.id)) b.append(printedEl());
   if (inBasket(r.id)) b.append(markEl());
