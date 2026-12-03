@@ -26,6 +26,8 @@ const t0 = Date.now();
 const images = await crawlCommons(cfg, {
   maxDepth: quick ? 1 : undefined,
   maxPerRoot: quick ? 200 : undefined,
+  concurrency: 2,
+  pauseMs: 250,
   log,
 });
 

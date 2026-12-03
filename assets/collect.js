@@ -20,6 +20,7 @@ export function compileSources(src) {
     relevanceRx: rx(src.relevance),
     typeCats: (src.types?.fromCategories || []).map((t) => ({ ...t, rx: new RegExp(t.pattern, 'i') })),
     typeRules: (src.types?.rules || []).map((t) => ({ ...t, rx: new RegExp(t.rx, 'i') })),
+    typeAliases: src.types?.aliases || {},
   };
 }
 
@@ -28,16 +29,27 @@ export function isRelevant(text, cfg) {
   return !cfg.relevanceRx?.length || cfg.relevanceRx.some((r) => r.test(text));
 }
 
-/** Fahrzeugtypen aus Titel und (optional) Kategoriename. */
-export function vehicleTypes(text, catName, cfg) {
-  const out = new Set();
+/** Fahrzeugtypen (mit zugehöriger Rubrik) aus Titel und optional Kategoriename. */
+export function detectTypes(text, catName, cfg) {
+  const out = new Map();
+  const add = (label, tab) => {
+    label = (cfg.typeAliases?.[label] || label).trim();
+    if (label && !out.has(label)) out.set(label, tab || null);
+  };
   for (const t of cfg.typeCats || []) {
     const m = catName && catName.match(t.rx);
-    if (m) out.add(t.label || `${t.prefix || ''}${m[1]}`.trim());
+    if (m) add(t.label || `${t.prefix || ''}${m[1]}`, t.tab);
   }
-  for (const t of cfg.typeRules || []) if (t.rx.test(`${text} ${catName || ''}`)) out.add(t.label);
-  return [...out];
+  for (const t of cfg.typeRules || []) if (t.rx.test(`${text} ${catName || ''}`)) add(t.label, t.tab);
+  return out;
 }
+
+export function vehicleTypes(text, catName, cfg) {
+  return [...detectTypes(text, catName, cfg).keys()];
+}
+
+/** Ist das eine Kategorie für einen bestimmten Fahrzeugtyp? */
+const isTypeCategory = (catName, cfg) => (cfg.typeCats || []).some((t) => t.rx.test(catName));
 
 export function classify(text, cfg) {
   const out = [];
@@ -97,16 +109,19 @@ function mergeYear(rec, info) {
 
 export const decadeOf = (r) => (r.y ? Math.floor(r.y / 10) * 10 : r.dc || null);
 
-async function getJson(url, { headers = {}, retries = 4 } = {}) {
+async function getJson(url, { headers = {}, retries = 6 } = {}) {
   for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(url, { headers });
-      if (res.status === 429 || res.status >= 500) throw Object.assign(new Error(`HTTP ${res.status}`), { retry: true, status: res.status });
+      if (res.status === 429 || res.status >= 500) {
+        const wait = Number(res.headers?.get?.('retry-after')) || 0;
+        throw Object.assign(new Error(`HTTP ${res.status}`), { retry: true, status: res.status, wait });
+      }
       if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
       return await res.json();
     } catch (e) {
       if (attempt >= retries || (e.status && !e.retry)) throw e;
-      await sleep(1500 * 2 ** attempt);
+      await sleep(Math.max((e.wait || 0) * 1000, 3000 * 2 ** attempt));
     }
   }
 }
@@ -151,6 +166,7 @@ async function fetchCategory(title, opts) {
       }
     }
     cont = data.continue || null;
+    if (opts.pauseMs) await sleep(opts.pauseMs);
   } while (cont);
   for (const f of byId.values()) if (f.info) files.push(f);
   return { files, subcats };
@@ -191,11 +207,11 @@ function commonsRecord(f) {
  * Durchsucht alle konfigurierten Commons-Kategorien.
  * onProgress({images, category}) wird nach jeder Kategorie aufgerufen.
  */
-export async function crawlCommons(cfg, { maxDepth, maxPerRoot, concurrency = 4, onProgress, userAgent, log = () => {} } = {}) {
+export async function crawlCommons(cfg, { maxDepth, maxPerRoot, concurrency = 2, pauseMs = 0, onProgress, userAgent, log = () => {} } = {}) {
   const cache = new Map(); // Kategorie → Promise<{files, subcats}>
   const images = new Map(); // id → record
   const getCat = (t) => {
-    if (!cache.has(t)) cache.set(t, fetchCategory(t, { userAgent }).catch((e) => { log(`  ! ${t}: ${e.message}`); return { files: [], subcats: [] }; }));
+    if (!cache.has(t)) cache.set(t, fetchCategory(t, { userAgent, pauseMs }).catch((e) => { log(`  ! ${t}: ${e.message}`); return { files: [], subcats: [] }; }));
     return cache.get(t);
   };
 
@@ -219,17 +235,21 @@ export async function crawlCommons(cfg, { maxDepth, maxPerRoot, concurrency = 4,
             if (count >= limit) break;
             if (!IMAGE_MIME.test(f.info.mime) || f.info.width < (cfg.minWidth || 0)) continue;
             if (cfg.excludeFilesRx.some((r) => r.test(f.title))) continue;
-            if (root.strict && !isRelevant(`${f.title} ${catName}`, cfg)) continue;
+            // Allgemeine Kategorien: nur Bilder, deren Titel ein Verkehrsmittel nennt
+            // (oder die in einer Fahrzeugtyp-Kategorie liegen)
+            if (root.strict && !isRelevant(prettyTitle(f.title), cfg) && !isTypeCategory(catName, cfg)) continue;
             const id = 'c:' + f.title.replace(/^File:/, '');
             let rec = images.get(id);
             if (!rec) { rec = commonsRecord(f); images.set(id, rec); count++; }
             const tabs = new Set(rec.tabs);
-            if (root.tab) tabs.add(root.tab);
-            classify(`${f.title} ${catName}`, cfg).forEach((t) => tabs.add(t));
+            if (root.tab && !root.strict) tabs.add(root.tab);
+            classify(prettyTitle(f.title), cfg).forEach((t) => tabs.add(t));
+            if (!root.strict) classify(catName, cfg).forEach((t) => tabs.add(t));
+            const types = detectTypes(prettyTitle(f.title), catName, cfg);
+            for (const tab of types.values()) if (tab) tabs.add(tab);
             rec.tabs = [...tabs];
             mergeYear(rec, yearFromCategory(catName));
-            const vt = vehicleTypes(f.title, catName, cfg);
-            if (vt.length) rec.vt = [...new Set([...(rec.vt || []), ...vt])];
+            if (types.size) rec.vt = [...new Set([...(rec.vt || []), ...types.keys()])];
           }
           for (const s of subcats) {
             if (seen.has(s) || cfg.excludeRx.some((r) => r.test(s))) continue;
@@ -286,7 +306,8 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
         if (cfg.excludeFilesRx.some((rx) => rx.test(text))) continue;
         if (/wikimedia\.org/.test(r.foreign_landing_url || '')) continue;
         if (r.width && r.width < (cfg.minWidth || 0)) continue;
-        const tabs = new Set(classify(text, cfg));
+        const types = detectTypes(text, '', cfg);
+        const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
         // Nur übernehmen, wenn Titel/Schlagworte erkennbar ein Verkehrsmittel oder die Wiener Linien nennen
         if (!tabs.size && !lower.includes('wiener linien')) continue;
         if (q.tab) tabs.add(q.tab);
@@ -307,7 +328,7 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
           l: `CC ${String(r.license || '').toUpperCase()} ${r.license_version || ''}`.replace('CC CC0', 'CC0').replace('CC PDM', 'Public Domain').trim(),
           lu: r.license_url || '',
           y: yearIn(r.title) || yearIn(tagText),
-          vt: vehicleTypes(text, '', cfg),
+          vt: [...types.keys()],
           tabs: [...tabs],
         });
         added++;
@@ -366,7 +387,8 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
         const full = first(it.edmIsShownBy) || thumb;
         if (!thumb) continue;
         const id = 'e:' + it.id;
-        const tabs = new Set(classify(text, cfg));
+        const types = detectTypes(text, '', cfg);
+        const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
         if (q.tab) tabs.add(q.tab);
         const existing = images.get(id);
         if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }
@@ -379,7 +401,7 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
           a: String(first(it.dcCreator) || first(it.dataProvider) || '').slice(0, 120),
           l: licenseFromUrl(first(it.rights)),
           y: yearIn(first(it.year)) || yearIn(title) || yearIn(desc),
-          vt: vehicleTypes(text, '', cfg),
+          vt: [...types.keys()],
           tabs: [...tabs],
         });
         added++;

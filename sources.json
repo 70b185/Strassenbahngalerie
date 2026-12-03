@@ -17,13 +17,14 @@
         "tram",
         "straßenbahn",
         "strassenbahn",
-        "bim",
-        "ulf",
+        "\\bbim\\b",
+        "\\bULF\\b",
         "flexity",
         "\\bE1\\b",
         "\\bE2\\b",
         "\\bc[3-6]\\b",
-        "linie (\\d{1,2}|[A-Z]|O|D)\\b(?![AB])"
+        "pferdetramway",
+        "dampftramway"
       ]
     },
     {
@@ -48,17 +49,18 @@
       "keywords": [
         "\\bbus",
         "autobus",
+        "omnibus",
         "citaro",
+        "lion'?s city",
         "\\b\\d{1,3}[AB]\\b",
-        "nightline",
-        "\\bN\\d{1,2}\\b"
+        "nightline"
       ]
     },
     {
       "id": "umland",
       "label": "Umland",
       "keywords": [
-        "badner bahn",
+        "badner.?bahn",
         "lokalbahn",
         "\\bWLB\\b",
         "s-bahn",
@@ -74,16 +76,20 @@
     },
     {
       "id": "historisch",
-      "label": "Historisch",
+      "label": "Oldtimer",
       "keywords": [
-        "historic",
-        "historisch",
         "museum",
         "remise",
         "oldtimer",
+        "nostalgie",
         "tramwaytag",
-        "\\b1[89]\\d\\ds\\b",
-        "\\b19[0-8]\\d\\b"
+        "sonderfahrt",
+        "museumsbus",
+        "vintage",
+        "historische? (straßenbahn|tramway|wagen|bus|fahrzeug)",
+        "historic(al)? (tram|bus|vehicle)",
+        "\\bWTM\\b",
+        "\\bVEF\\b"
       ]
     }
   ],
@@ -137,25 +143,22 @@
     },
     {
       "title": "Historical trams in Vienna",
-      "tab": "historisch"
+      "tab": "strassenbahn"
     },
     {
       "title": "Tramwaytag",
       "tab": "historisch",
-      "depth": 2,
-      "strict": true
+      "depth": 2
     },
     {
       "title": "Remise (Vienna)",
       "tab": "historisch",
-      "depth": 2,
-      "strict": true
+      "depth": 2
     },
     {
       "title": "Verkehrsmuseum Remise",
       "tab": "historisch",
-      "depth": 2,
-      "strict": true
+      "depth": 2
     },
     {
       "title": "Vienna U-Bahn",
@@ -251,7 +254,7 @@
     },
     {
       "title": "Historical Wiener Linien buses",
-      "tab": "historisch"
+      "tab": "autobus"
     },
     {
       "title": "Bus transport in Vienna",
@@ -287,13 +290,13 @@
     {
       "title": "Vienna S-Bahn",
       "tab": "umland",
-      "depth": 2,
+      "depth": 1,
       "strict": true
     },
     {
       "title": "S-Bahn Wien",
       "tab": "umland",
-      "depth": 2,
+      "depth": 1,
       "strict": true
     },
     {
@@ -411,41 +414,51 @@
     },
     {
       "title": "Horse-drawn trams in Vienna",
-      "tab": "historisch",
+      "tab": "strassenbahn",
       "depth": 2
     },
     {
       "title": "Steam trams in Vienna",
-      "tab": "historisch",
+      "tab": "strassenbahn",
       "depth": 2
     },
     {
       "title": "Vienna Stadtbahn",
-      "tab": "historisch",
+      "tab": "ubahn",
       "depth": 2,
       "strict": true
     },
     {
       "title": "Wiener Elektrische Stadtbahn",
-      "tab": "historisch",
+      "tab": "ubahn",
       "depth": 2,
       "strict": true
     },
     {
       "title": "Historical images of trams in Vienna",
-      "tab": "historisch",
+      "tab": "strassenbahn",
       "depth": 2
     },
     {
       "title": "Historical images of public transport in Vienna",
-      "tab": "historisch",
       "depth": 2,
       "strict": true
     },
     {
       "title": "Trams in Vienna in art",
-      "tab": "historisch",
+      "tab": "strassenbahn",
       "depth": 1
+    },
+    {
+      "title": "Wiener Tramwaymuseum",
+      "tab": "historisch",
+      "depth": 2
+    },
+    {
+      "title": "Verband der Eisenbahnfreunde",
+      "tab": "historisch",
+      "depth": 1,
+      "strict": true
     }
   ],
   "openverse": {
@@ -554,7 +567,11 @@
     "flixbus",
     "\\bmap\\b",
     "netzplan",
-    "\\blogo\\b"
+    "\\blogo\\b",
+    "\\bin (the )?netherlands\\b",
+    "barneveld",
+    "\\bkrak[oó]w\\b",
+    "\\bbudapest\\b"
   ],
   "relevance": [
     "tram",
@@ -601,104 +618,133 @@
     "verkehrsbetriebe"
   ],
   "types": {
-    "_info": "Fahrzeugtypen für die Typ-Auswahl. 'fromCategories' liest den Typ aus Commons-Kategorienamen (Klammergruppe = Typname), 'rules' erkennt Typen an Wörtern im Titel/in der Kategorie.",
+    "_info": "Fahrzeugtypen für die Typ-Auswahl. 'fromCategories' liest den Typ aus Commons-Kategorienamen (Klammergruppe = Typname), 'rules' erkennt Typen an Wörtern im Titel/in der Kategorie. 'tab' ordnet Bilder dieses Typs automatisch der Rubrik zu. 'aliases' fasst gleiche Typen unter einem Namen zusammen.",
     "fromCategories": [
       {
-        "pattern": "^Vienna tram type ([A-Za-z]{1,3}\\d{0,2})\\b"
+        "pattern": "^Vienna tram type ([A-Za-z]{1,3}\\d{0,2})\\b",
+        "tab": "strassenbahn"
       },
       {
-        "pattern": "^Vienna U-Bahn type ([A-Za-z]{1,2}\\d{0,2})\\b"
+        "pattern": "^Vienna U-Bahn type ([A-Za-z]{1,2}\\d{0,2})\\b",
+        "tab": "ubahn"
       },
       {
-        "pattern": "^(.+?) buses of Wiener Linien\\b"
+        "pattern": "^(.+?) buses of Wiener Linien\\b",
+        "tab": "autobus"
       },
       {
         "pattern": "^Wiener Linien (double-decker) buses",
-        "label": "Doppeldecker"
+        "label": "Doppeldecker",
+        "tab": "autobus"
       },
       {
         "pattern": "^Wiener Lokalbahnen (?:type|class|series|TW) ?(\\d{3})",
-        "prefix": "Badner Bahn "
+        "prefix": "Badner Bahn ",
+        "tab": "umland"
       }
     ],
     "rules": [
       {
         "label": "ULF",
-        "rx": "\\bULF\\b|ultra.?low.?floor"
+        "rx": "\\bULF\\b|ultra.?low.?floor",
+        "tab": "strassenbahn"
       },
       {
         "label": "Flexity (D)",
-        "rx": "flexity|\\btype D\\b|\\btyp D\\b"
+        "rx": "flexity|\\btype D\\b|\\btyp D\\b",
+        "tab": "strassenbahn"
       },
       {
         "label": "E1",
-        "rx": "\\bE1\\b"
+        "rx": "\\bE1\\b",
+        "tab": "strassenbahn"
       },
       {
         "label": "E2",
-        "rx": "\\bE2\\b"
+        "rx": "\\bE2\\b",
+        "tab": "strassenbahn"
       },
       {
         "label": "Pferdetramway",
-        "rx": "pferde(tramway|bahn|straßenbahn)|horse.?(drawn|car|tram)"
+        "rx": "pferde(tramway|bahn|straßenbahn)|horse.?(drawn|car|tram)",
+        "tab": "strassenbahn"
       },
       {
         "label": "Dampftramway",
-        "rx": "dampf(tramway|straßenbahn)|steam.?tram"
+        "rx": "dampf(tramway|straßenbahn)|steam.?tram",
+        "tab": "strassenbahn"
       },
       {
         "label": "Stadtbahn",
-        "rx": "stadtbahn"
+        "rx": "stadtbahn",
+        "tab": "ubahn"
       },
       {
         "label": "U",
-        "rx": "silberpfeil"
+        "rx": "silberpfeil",
+        "tab": "ubahn"
       },
       {
         "label": "V",
-        "rx": "\\bV-?Wagen\\b|\\btype V\\b"
+        "rx": "\\bV-?Wagen\\b|\\btype V\\b",
+        "tab": "ubahn"
       },
       {
         "label": "X",
-        "rx": "\\bX-?Wagen\\b|\\btype X\\b"
+        "rx": "\\bX-?Wagen\\b|\\btype X\\b",
+        "tab": "ubahn"
       },
       {
         "label": "Citaro",
-        "rx": "citaro"
+        "rx": "citaro",
+        "tab": "autobus"
       },
       {
         "label": "MAN Lion's City",
-        "rx": "lion'?s.?city"
+        "rx": "lion'?s.?city",
+        "tab": "autobus"
       },
       {
         "label": "Elektrobus",
-        "rx": "\\be-?bus\\b|elektrobus|electric.?bus|rampini"
+        "rx": "\\be-?bus\\b|elektrobus|electric.?bus|rampini",
+        "tab": "autobus"
       },
       {
         "label": "Doppeldecker",
-        "rx": "doppeldecker|double.?decker"
+        "rx": "doppeldecker|double.?decker",
+        "tab": "autobus"
       },
       {
         "label": "Badner Bahn",
-        "rx": "badner.?bahn|lokalbahn|\\bWLB\\b"
+        "rx": "badner.?bahn|lokalbahn|\\bWLB\\b",
+        "tab": "umland"
       },
       {
         "label": "Cityjet",
-        "rx": "cityjet|\\b474[46]\\b"
+        "rx": "cityjet|\\b474[46]\\b",
+        "tab": "umland"
       },
       {
         "label": "S-Bahn",
-        "rx": "s-bahn"
+        "rx": "s-bahn",
+        "tab": "umland"
       },
       {
         "label": "Postbus",
-        "rx": "postbus"
+        "rx": "postbus",
+        "tab": "umland"
       },
       {
         "label": "City Airport Train",
-        "rx": "city airport train"
+        "rx": "city airport train",
+        "tab": "umland"
       }
-    ]
+    ],
+    "aliases": {
+      "D": "Flexity (D)",
+      "D1": "Flexity (D)",
+      "Silberpfeil": "U"
+    }
   },
   "europeana": {
     "_info": "Historische Fotos aus europäischen Archiven (u. a. Österreichische Nationalbibliothek). Nur offene Lizenzen. Treffer müssen einen Ort aus 'mustMatchPlace' und ein Verkehrs-Stichwort (relevance) im Titel/in der Beschreibung haben.",
