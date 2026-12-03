@@ -117,7 +117,11 @@ async function getJson(url, { headers = {}, retries = 6 } = {}) {
         const wait = Number(res.headers?.get?.('retry-after')) || 0;
         throw Object.assign(new Error(`HTTP ${res.status}`), { retry: true, status: res.status, wait });
       }
-      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+      if (!res.ok) {
+        let detail = '';
+        try { detail = (await res.text()).slice(0, 200); } catch { /* egal */ }
+        throw Object.assign(new Error(`HTTP ${res.status} ${detail}`.trim()), { status: res.status });
+      }
       return await res.json();
     } catch (e) {
       if (attempt >= retries || (e.status && !e.retry)) throw e;
@@ -288,8 +292,8 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
   const ov = cfg.openverse;
   if (!ov?.enabled) return images;
   const must = (ov.mustMatch || []).map((s) => s.toLowerCase());
-  const headers = { ...nodeHeaders(userAgent), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
-  const pageSize = token ? 200 : 20;
+  let headers = { ...nodeHeaders(userAgent), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  let pageSize = token ? 50 : 20; // Openverse erlaubt höchstens 20 (ohne) bzw. 50 (mit Zugang) pro Seite
 
   for (const q of ov.queries) {
     let added = 0;
@@ -300,7 +304,16 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
       try {
         data = await getJson(`${OPENVERSE_API}/images/?${qs}`, { headers });
       } catch (e) {
-        if (e.status === 400 || e.status === 401) break; // Seitenlimit erreicht
+        if (page === 1 && token && (e.status === 400 || e.status === 401 || e.status === 403)) {
+          // Zugang wird nicht akzeptiert → ohne Schlüssel weitermachen
+          log(`  ! Openverse mit Zugang abgelehnt (${e.message}) – weiter ohne Schlüssel`);
+          token = null;
+          headers = nodeHeaders(userAgent);
+          pageSize = 20;
+          page = 0;
+          continue;
+        }
+        if (page > 1 && (e.status === 400 || e.status === 401)) break; // Seitenlimit erreicht
         log(`  ! Openverse "${q.q}" S.${page}: ${e.message}`);
         break;
       }
