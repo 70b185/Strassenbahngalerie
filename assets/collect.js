@@ -172,6 +172,10 @@ async function fetchCategory(title, opts) {
   return { files, subcats };
 }
 
+// Wikimedia hängt Tracking-Parameter (?utm_source=…) an Bildadressen – für das
+// Zusammensetzen der Adressen müssen sie weg.
+const stripQuery = (u) => (u ? String(u).replace(/\?[^/]*$/, '') : u);
+
 // Großansicht: 1920px-Fassung, oder Original wenn kleiner. TIFFs immer als JPG-Vorschau.
 function viewUrl(thumb, orig, width) {
   const tif = /\.tiff?$/i.test(orig);
@@ -183,15 +187,17 @@ function viewUrl(thumb, orig, width) {
 function commonsRecord(f) {
   const ii = f.info;
   const m = ii.extmetadata || {};
-  const thumb = ii.thumburl || ii.url;
-  const view = viewUrl(ii.thumburl, ii.url, ii.width);
+  const url = stripQuery(ii.url);
+  const thumburl = stripQuery(ii.thumburl);
+  const thumb = thumburl || url;
+  const view = viewUrl(thumburl, url, ii.width);
   return {
     id: 'c:' + f.title.replace(/^File:/, ''),
     src: 'commons',
     t: stripHtml(m.ObjectName?.value) || prettyTitle(f.title),
     th: thumb,
     v: view,
-    o: ii.url, // Original = beste Auflösung (für Druck & Download)
+    o: url, // Original = beste Auflösung (für Druck & Download)
     w: ii.width,
     h: ii.height,
     p: ii.descriptionurl,
@@ -428,10 +434,12 @@ export function pack(r) {
   if (r.y) base.y = r.y;
   else if (r.dc) base.dc = r.dc;
   if (r.src === 'commons' && r.o.startsWith(UPLOAD)) {
-    const f = r.o.slice(UPLOAD.length);
+    const o = stripQuery(r.o);
+    const th = stripQuery(r.th);
+    const f = o.slice(UPLOAD.length);
     const out = { f, ...base };
-    const ts = r.th.split('/').pop();
-    if (r.th !== r.o) out.ts = ts;
+    const ts = th.split('/').pop();
+    if (th !== o) out.ts = ts;
     const fileName = decodeURIComponent(f.split('/').pop());
     if (r.t !== prettyTitle(fileName)) out.t = r.t;
     return out;
@@ -441,6 +449,8 @@ export function pack(r) {
 
 export function unpack(x) {
   if (x.f) {
+    // ältere Verzeichnisse enthalten noch die Tracking-Parameter
+    x = { ...x, f: stripQuery(x.f), ts: stripQuery(x.ts) };
     const fileName = decodeURIComponent(x.f.split('/').pop());
     const o = UPLOAD + x.f;
     const th = x.ts ? `${UPLOAD}thumb/${x.f}/${x.ts}` : o;
