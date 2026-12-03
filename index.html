@@ -57,6 +57,7 @@
           <svg><use href="#i-search"/></svg>
           <input type="search" id="q" placeholder="Suchen" aria-label="Bilder durchsuchen" autocomplete="off">
         </label>
+        <button class="icon-btn catalog-only hide-btn" id="hide-printed" hidden aria-pressed="true"><svg><use href="#i-printed"/></svg><i class="slash"></i></button>
         <button class="icon-btn catalog-only" id="shuffle" title="Neu mischen" aria-label="Neu mischen"><svg><use href="#i-shuffle"/></svg></button>
         <button class="icon-btn basket-btn" id="basket-btn" title="Druckliste" aria-label="Druckliste öffnen">
           <svg><use href="#i-print"/></svg><span class="badge" id="basket-count" hidden>0</span>
@@ -123,6 +124,7 @@
       <div class="lb-actions">
         <a class="icon-btn dark" id="lb-source" target="_blank" rel="noopener" title="Quelle &amp; Lizenz" aria-label="Quelle und Lizenz"><svg><use href="#i-info"/></svg></a>
         <a class="icon-btn dark" id="lb-original" target="_blank" rel="noopener" title="Original (beste Auflösung)" aria-label="Original in bester Auflösung öffnen"><svg><use href="#i-download"/></svg></a>
+        <button class="icon-btn dark" id="lb-done" title="Als gedruckt markieren" aria-label="Gedruckt"><svg><use href="#i-printed"/></svg></button>
         <button class="icon-btn dark" id="lb-add" title="Zur Druckliste" aria-label="Zur Druckliste hinzufügen"><svg><use href="#i-plus"/></svg></button>
         <button class="pill-btn big" id="lb-print"><svg><use href="#i-print"/></svg>Drucken</button>
       </div>

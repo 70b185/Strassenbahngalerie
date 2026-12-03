@@ -444,3 +444,14 @@ body.is-home .tabs { visibility: hidden; }
   .head { position: relative; }
   body:not(.is-home) .bar { position: relative; }
 }
+
+/* Schalter "Gedruckte ausblenden": durchgestrichen, wenn aktiv */
+.hide-btn .slash { display: none; position: absolute; width: 26px; height: 2px; background: currentColor; transform: rotate(-45deg); border-radius: 2px; box-shadow: 0 0 0 1.5px var(--bg); }
+.hide-btn.on { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.hide-btn.on .slash { display: block; }
+.cat-gedruckt .cat-label { background: var(--green); }
+.cat-gedruckt .cat-label svg { background: var(--cream); color: var(--green); }
+.cat-gedruckt img { filter: grayscale(.4); }
+.tab-gedruckt { border-color: var(--green); color: var(--green); }
+.tab-gedruckt[aria-current="true"] { background: var(--green); border-color: var(--green); color: var(--cream); box-shadow: 0 2px 0 #2b4a39; }
+#lb-done.on { background: var(--green); }

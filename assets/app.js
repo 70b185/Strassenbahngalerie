@@ -1,7 +1,7 @@
 import { unpack, compileSources, crawlCommons, finalize, decadeOf } from './collect.js';
 
 const $ = (s) => document.querySelector(s);
-const ICONS = { alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };
+const ICONS = { gedruckt: 'i-printed', alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };
 const SORTS = [['mix', 'Gemischt'], ['old', 'Alt → Neu'], ['new', 'Neu → Alt'], ['typ', 'Nach Typ']];
 const CHUNK = 60;
 const nf = new Intl.NumberFormat('de-AT');
@@ -19,7 +19,8 @@ const state = {
   shown: 0,
   lb: { list: [], index: -1 },
   basket: store('sbg-basket', []),
-  printed: new Set(store('sbg-printed', [])),
+  printed: new Set(store('sbg-printed', [])),   // Liste "Gedruckt" (Reihenfolge = wann hinzugefügt)
+  hidePrinted: store('sbg-hide-printed', true), // gedruckte Bilder im Katalog ausblenden
   layout: 1,
   todaySkip: 0,
   todayRec: null,
@@ -129,7 +130,7 @@ function route() {
   }
   const wasHome = state.view === 'home';
   state.view = 'catalog';
-  state.tab = k === 'alle' || !state.tabs.some((t) => t.id === k) ? '' : k;
+  state.tab = k === 'gedruckt' ? 'gedruckt' : k === 'alle' || !state.tabs.some((t) => t.id === k) ? '' : k;
   state.decade = /^\d{4}$/.test(p.get('j') || '') ? +p.get('j') : null;
   state.type = p.get('t') || null;
   state.sort = SORTS.some(([s]) => s === p.get('s')) ? p.get('s') : 'mix';
@@ -146,6 +147,41 @@ function show() {
   $('#catalog').hidden = home;
   document.body.classList.toggle('is-home', home);
   if (home) { markTabs(true); window.scrollTo({ top: 0 }); }
+}
+
+// ---------- Liste "Gedruckt" ----------
+
+const isDone = (r) => state.printed.has(r.id);
+const visible = (r) => !(state.hidePrinted && isDone(r));
+
+function setDone(recs, on) {
+  for (const r of recs) {
+    if (on) { state.printed.delete(r.id); state.printed.add(r.id); } else state.printed.delete(r.id);
+    const t = document.querySelector(`.tile[data-id="${CSS.escape(r.id)}"]`);
+    if (t) { t.querySelector('.printed')?.remove(); if (on) t.append(printedEl()); }
+  }
+  save('sbg-printed', [...state.printed]);
+  renderTabs();
+  markTabs(state.view === 'home');
+  updateStats();
+  if (state.lb.index >= 0) updateDoneBtn();
+}
+
+function updateDoneBtn() {
+  const r = lbCurrent();
+  const on = r && isDone(r);
+  const b = $('#lb-done');
+  b.classList.toggle('on', !!on);
+  b.title = on ? 'Von der Liste „Gedruckt“ nehmen' : 'Als gedruckt markieren';
+  b.setAttribute('aria-pressed', String(!!on));
+}
+
+function updateHideBtn() {
+  const b = $('#hide-printed');
+  b.classList.toggle('on', state.hidePrinted);
+  b.setAttribute('aria-pressed', String(state.hidePrinted));
+  b.title = state.hidePrinted ? 'Gedruckte Bilder sind ausgeblendet – einblenden' : 'Gedruckte Bilder ausblenden';
+  b.hidden = !state.printed.size || state.tab === 'gedruckt';
 }
 
 // ---------- Startseite ----------
@@ -196,10 +232,13 @@ function renderHome() {
 function renderCats() {
   const el = $('#cats');
   const cards = [...state.tabs, { id: '', label: 'Alle Bilder' }];
+  if (state.printed.size) cards.push({ id: 'gedruckt', label: 'Gedruckt' });
   const counts = tabCounts();
   const day = todayKey();
   el.replaceChildren(...cards.map((t) => {
-    const inTab = state.all.filter((r) => !t.id || r.tabs.includes(t.id));
+    const inTab = t.id === 'gedruckt'
+      ? doneList().slice(0, 1)
+      : state.all.filter((r) => (!t.id || r.tabs.includes(t.id)) && !isDone(r));
     const good = inTab.filter((r) => r.nd || r.w >= 800);
     const pick = (good.length ? good : inTab).sort((a, b) => dayHash(day + t.id + a.id) - dayHash(day + t.id + b.id))[0];
     const b = document.createElement('button');
@@ -223,8 +262,9 @@ const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 function applyFilter({ keepScroll = false } = {}) {
   const q = norm(state.query.trim());
   const words = q ? q.split(/\s+/) : [];
-  const base = state.all.filter((r) => {
-    if (state.tab && !r.tabs.includes(state.tab)) return false;
+  const source = state.tab === 'gedruckt' ? doneList() : state.all.filter(visible);
+  const base = source.filter((r) => {
+    if (state.tab && state.tab !== 'gedruckt' && !r.tabs.includes(state.tab)) return false;
     if (!words.length) return true;
     const hay = r._hay || (r._hay = norm(`${r.t} ${r.a} ${r.y || ''} ${r.dec ? r.dec + 'er' : ''} ${r.vt.join(' ')}`));
     return words.every((w) => hay.includes(w));
@@ -250,8 +290,21 @@ function applyFilter({ keepScroll = false } = {}) {
   renderMore();
 }
 
+// Gedruckte Bilder, zuletzt gedruckte zuerst
+function doneList() {
+  const byId = state.byId || (state.byId = new Map(state.all.map((r) => [r.id, r])));
+  if (byId.size !== state.all.length) { state.byId = null; return doneList(); }
+  return [...state.printed].reverse().map((id) => byId.get(id)).filter(Boolean);
+}
+
 function sortList(list) {
-  if (state.sort === 'mix') return list;
+  if (state.sort === 'mix') {
+    if (state.tab === 'gedruckt') return list;
+    // jeden Tag eine neue, innerhalb des Tages gleichbleibende Reihenfolge
+    const day = todayKey();
+    for (const r of list) if (r._day !== day) { r._day = day; r._mix = dayHash(day + r.id); }
+    return [...list].sort((a, b) => a._mix - b._mix);
+  }
   const key = (r) => r.y || (r.dec ? r.dec + 5 : null);
   const byYear = (a, b, dir) => {
     const ka = key(a), kb = key(b);
@@ -320,15 +373,20 @@ const markEl = () => Object.assign(document.createElement('span'), { className: 
 const printedEl = () => Object.assign(document.createElement('span'), { className: 'printed', title: 'Schon gedruckt', innerHTML: '<svg><use href="#i-printed"/></svg>' });
 
 function tabCounts() {
-  const c = { '': state.all.length };
-  for (const r of state.all) for (const t of r.tabs) c[t] = (c[t] || 0) + 1;
+  const c = { '': 0, gedruckt: doneList().length };
+  for (const r of state.all) {
+    if (!visible(r)) continue;
+    c['']++;
+    for (const t of r.tabs) c[t] = (c[t] || 0) + 1;
+  }
   return c;
 }
 
 function renderTabs() {
   const nav = $('#tabs');
   nav.replaceChildren();
-  for (const t of [{ id: '', label: 'Alle' }, ...state.tabs]) {
+  const extra = state.printed.size ? [{ id: 'gedruckt', label: 'Gedruckt' }] : [];
+  for (const t of [{ id: '', label: 'Alle' }, ...state.tabs, ...extra]) {
     const b = document.createElement('button');
     b.className = `tab tab-${t.id || 'alle'}`;
     b.dataset.tab = t.id;
@@ -348,6 +406,7 @@ function updateStats() {
   for (const b of document.querySelectorAll('.tab')) b.querySelector('.n').textContent = c[b.dataset.tab] ? nf.format(c[b.dataset.tab]) : '';
   const when = state.generated ? ` · Stand ${new Date(state.generated).toLocaleDateString('de-AT')}` : state.live ? ' · Live-Vorschau' : '';
   $('#stats').textContent = `${nf.format(state.all.length)} Bilder${when}`;
+  updateHideBtn();
 }
 
 // Fahrzeugtyp-Chips mit Mini-Vorschau (wie die Vorschläge bei der Google-Bildersuche)
@@ -452,6 +511,7 @@ function showCurrent() {
   $('#lb-source').href = r.p;
   $('#lb-original').href = r.o;
   updateAddBtn();
+  updateDoneBtn();
   const { index, list } = state.lb;
   $('#lb-prev').style.visibility = index > 0 ? '' : 'hidden';
   $('#lb-next').style.visibility = index < list.length - 1 ? '' : 'hidden';
@@ -558,13 +618,8 @@ async function printImages(recs, perPage) {
     };
   })));
   toast(null);
-  // Als gedruckt merken – das "Bild des Tages" schlägt es dann nicht mehr vor
-  for (const r of recs) state.printed.add(r.id);
-  save('sbg-printed', [...state.printed]);
-  for (const r of recs) {
-    const t = document.querySelector(`.tile[data-id="${CSS.escape(r.id)}"]`);
-    if (t && !t.querySelector('.printed')) t.append(printedEl());
-  }
+  // Auf die Liste "Gedruckt" – Bild des Tages und Katalog blenden es dann aus
+  setDone(recs, true);
   window.print();
 }
 window.addEventListener('afterprint', () => $('#print-root').replaceChildren());
@@ -629,6 +684,13 @@ $('#lb-close').onclick = closeLightbox;
 $('#lb-prev').onclick = () => step(-1);
 $('#lb-next').onclick = () => step(1);
 $('#lb-add').onclick = () => toggleBasket(lbCurrent());
+$('#lb-done').onclick = () => { const r = lbCurrent(); if (r) setDone([r], !isDone(r)); };
+$('#hide-printed').onclick = () => {
+  state.hidePrinted = !state.hidePrinted;
+  save('sbg-hide-printed', state.hidePrinted);
+  toast(state.hidePrinted ? 'Gedruckte Bilder ausgeblendet' : 'Gedruckte Bilder eingeblendet');
+  applyFilter();
+};
 $('#lb-print').onclick = () => printImages([lbCurrent()], 1);
 $('#lightbox').addEventListener('click', (e) => { if (e.target.classList.contains('lb-stage')) closeLightbox(); });
 

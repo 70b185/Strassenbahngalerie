@@ -21,6 +21,8 @@ Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetri
   - Suche, Raster im Blocksatz, das beim Scrollen nachlädt.
   - Alle Filter stehen in der Adresse, daher funktioniert der Zurück-Knopf.
 - **Großansicht:** Vorschau zuerst, dann 1920 px. Blättern mit Pfeiltasten oder Wischen, großer Druck-Knopf, ＋ legt das Bild auf die Druckliste.
+- **Liste „Gedruckt“:** Gedruckte Bilder kommen automatisch auf diese Liste (`localStorage` `sbg-printed`, in Reihenfolge des Hinzufügens). In der Großansicht markiert der Drucker-mit-Haken-Knopf (`#lb-done`) ein Bild von Hand als gedruckt oder nimmt es wieder herunter. Bilder auf der Liste sind in Katalog, Rubrik-Karten und Bild des Tages **ausgeblendet**. Der Schalter `#hide-printed` im Katalog (gespeichert in `sbg-hide-printed`, standardmäßig an) blendet sie wieder ein. Die Liste selbst ist die Pseudo-Rubrik `#k=gedruckt` (zuletzt gedruckt zuerst), dazu gibt es eine grüne Karte auf der Startseite. Die Liste gilt pro Gerät und Browser.
+- **Tägliche Reihenfolge:** Die Sortierung „Gemischt“ ordnet nach `dayHash(Datum + id)`. So gibt es jeden Tag eine neue Reihenfolge, die innerhalb des Tages gleich bleibt.
 - **Druckliste:** 1, 2 oder 4 Bilder pro Seite (`localStorage` `sbg-basket`). Jeder Ausdruck trägt eine kleine Urheber- und Lizenzangabe.
 - **Rubriken:** Retro (alle Fotos bis 1989, automatisch über `maxYear`), Straßenbahn, U-Bahn, Autobus, Umland (Badner Bahn, S-Bahn, CAT, Regional- und Vertragsbusse), Oldtimer (Museum, Remise, Tramwaytag, Nostalgie; die Rubrik-ID heißt aus historischen Gründen `historisch`).
 - **Tipp für das Druckgerät:** Mit `chrome --kiosk-printing <URL>` druckt Chrome ohne Dialog.
@@ -88,6 +90,10 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 - **Nachtbus-Muster** wie `N\d` verwechselten den Stadtbahn-Typ N1 mit einem Bus und wurden entfernt.
 - **Europeana** liefert vor allem Treffer außerhalb Wiens (z. B. Graz). Der Ortsfilter lässt nur wenig durch. Schwedische Titel („Spårvagn i Wien“) fallen derzeit am `relevance`-Filter durch. Man könnte dort `spårv` ergänzen.
 - **Die Arbeitsumgebung von Claude** erreicht weder Wikimedia noch github.io (Proxy). Getestet wird mit Mocks (`fetch` ersetzen) und Playwright, wobei Bildanfragen auf lokale Platzhalter umgeleitet werden. `gh` funktioniert, Repo-Secrets lassen sich darüber aber **nicht** setzen (HTTP 403).
+
+## Geprüfte und abgelehnte Quellen
+
+- **bahnbilder.de:** Die Rechte liegen bei den einzelnen Fotograf:innen, eine Nutzung ist nur mit deren direkter Zustimmung erlaubt (siehe Impressum der Seite). Eine automatische Aufnahme ist deshalb nicht zulässig. Möglich wäre nur, einzelne Fotograf:innen um Erlaubnis zu bitten, oder ein reiner Link zur Wien-Kategorie.
 
 ## Offene Punkte
 
