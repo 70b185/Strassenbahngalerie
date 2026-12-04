@@ -1,7 +1,7 @@
 import { unpack, compileSources, crawlCommons, finalize, decadeOf } from './collect.js';
 
 const $ = (s) => document.querySelector(s);
-const ICONS = { gedruckt: 'i-printed', alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };
+const ICONS = { links: 'i-link', gedruckt: 'i-printed', alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };
 const SORTS = [['mix', 'Gemischt'], ['old', 'Alt → Neu'], ['new', 'Neu → Alt'], ['typ', 'Nach Typ']];
 const CHUNK = 60;
 const nf = new Intl.NumberFormat('de-AT');
@@ -128,6 +128,14 @@ function route() {
     renderHome();
     return;
   }
+  if (k === 'links') {
+    state.view = 'links';
+    state.tab = 'links';
+    show();
+    markTabs();
+    renderLinks();
+    return;
+  }
   const wasHome = state.view === 'home';
   state.view = 'catalog';
   state.tab = k === 'gedruckt' ? 'gedruckt' : k === 'alle' || !state.tabs.some((t) => t.id === k) ? '' : k;
@@ -143,10 +151,47 @@ function route() {
 
 function show() {
   const home = state.view === 'home';
+  const links = state.view === 'links';
   $('#home').hidden = !home;
-  $('#catalog').hidden = home;
+  $('#catalog').hidden = home || links;
+  $('#links').hidden = !links;
   document.body.classList.toggle('is-home', home);
-  if (home) { markTabs(true); window.scrollTo({ top: 0 }); }
+  document.body.classList.toggle('is-links', links);
+  if (home) markTabs(true);
+  if (home || links) window.scrollTo({ top: 0 });
+}
+
+// ---------- Links zu anderen Bildergalerien ----------
+
+async function renderLinks() {
+  const el = $('#links-list');
+  if (el.dataset.done) return;
+  let data;
+  try { data = await (await fetch('links.json', { cache: 'no-cache' })).json(); } catch { return; }
+  el.dataset.done = '1';
+  el.replaceChildren(...data.groups.map((g) => {
+    const sec = document.createElement('section');
+    sec.className = 'link-group';
+    const h = document.createElement('h2');
+    h.textContent = g.label;
+    sec.append(h);
+    for (const l of data.links.filter((x) => x.group === g.id)) {
+      const a = document.createElement('a');
+      a.className = 'link-card';
+      a.href = l.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      let host = '';
+      try { host = new URL(l.url).hostname.replace(/^www\./, ''); } catch { /* egal */ }
+      a.innerHTML = '<span class="link-mono"></span><span class="link-body"><b></b><span></span><small></small></span><svg class="link-go"><use href="#i-right"/></svg>';
+      a.querySelector('.link-mono').textContent = l.title.trim()[0].toUpperCase();
+      a.querySelector('b').textContent = l.title;
+      a.querySelector('.link-body > span').textContent = l.text || '';
+      a.querySelector('small').textContent = host;
+      sec.append(a);
+    }
+    return sec;
+  }));
 }
 
 // ---------- Liste "Gedruckt" ----------
@@ -233,10 +278,12 @@ function renderCats() {
   const el = $('#cats');
   const cards = [...state.tabs, { id: '', label: 'Alle Bilder' }];
   if (state.printed.size) cards.push({ id: 'gedruckt', label: 'Gedruckt' });
+  cards.push({ id: 'links', label: 'Links' });
   const counts = tabCounts();
   const day = todayKey();
   el.replaceChildren(...cards.map((t) => {
-    const inTab = t.id === 'gedruckt'
+    const inTab = t.id === 'links' ? []
+      : t.id === 'gedruckt'
       ? doneList().slice(0, 1)
       : state.all.filter((r) => (!t.id || r.tabs.includes(t.id)) && !isDone(r));
     const good = inTab.filter((r) => r.nd || r.w >= 800);
@@ -385,7 +432,7 @@ function tabCounts() {
 function renderTabs() {
   const nav = $('#tabs');
   nav.replaceChildren();
-  const extra = state.printed.size ? [{ id: 'gedruckt', label: 'Gedruckt' }] : [];
+  const extra = [...(state.printed.size ? [{ id: 'gedruckt', label: 'Gedruckt' }] : []), { id: 'links', label: 'Links' }];
   for (const t of [{ id: '', label: 'Alle' }, ...state.tabs, ...extra]) {
     const b = document.createElement('button');
     b.className = `tab tab-${t.id || 'alle'}`;

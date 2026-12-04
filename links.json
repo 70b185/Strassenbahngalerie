@@ -1,0 +1,70 @@
+{
+  "_info": "Ausgewählte externe Seiten mit gut geführten Bildergalerien zu Wiener Verkehrsmitteln. Hier stehen Angebote, deren Bilder wir aus Lizenzgründen nicht direkt zeigen dürfen. Felder: title, url, text (kurz), group (id aus groups).",
+  "groups": [
+    { "id": "fahrzeuge", "label": "Nach Fahrzeug sortiert" },
+    { "id": "archive", "label": "Archive & Museen" },
+    { "id": "fotografen", "label": "Fotogalerien" }
+  ],
+  "links": [
+    {
+      "group": "fahrzeuge",
+      "title": "Transphoto – Wien",
+      "url": "https://transphoto.org/city/43/?lang=de",
+      "text": "Jeder Straßenbahn-, U-Bahn- und Badner-Bahn-Wagen einzeln, mit Fotos – von 1865 bis heute."
+    },
+    {
+      "group": "fahrzeuge",
+      "title": "Busphoto",
+      "url": "https://busphoto.eu/",
+      "text": "Dasselbe für Autobusse: Wiener Linien, Dr. Richard, Blaguss, Postbus. Nach „Vienna“ suchen."
+    },
+    {
+      "group": "fahrzeuge",
+      "title": "Bahnbilder.de – Straßenbahn Wien",
+      "url": "https://www.bahnbilder.de/bild/oesterreich~stadtverkehr~strasenbahn-wien/1458608/vor-dem-justizpalast-am-schmerlingplatz-faehrt.html",
+      "text": "Große Sammlung von Hobbyfotograf:innen, nach Kategorien geordnet."
+    },
+    {
+      "group": "archive",
+      "title": "Wien Museum Online Sammlung",
+      "url": "https://sammlung.wienmuseum.at/suche/?fullText=Stra%C3%9Fenbahn",
+      "text": "Historische Fotos, Ansichtskarten und Pläne der Wiener Straßenbahn und Stadtbahn."
+    },
+    {
+      "group": "archive",
+      "title": "Bildarchiv Austria (Nationalbibliothek)",
+      "url": "http://www.bildarchivaustria.at",
+      "text": "Über 500.000 historische Bilder aus Österreich, darunter viele aus dem alten Wien."
+    },
+    {
+      "group": "archive",
+      "title": "Remise – Museum der Wiener Linien",
+      "url": "https://www.wienerlinien.at/web/remise/home",
+      "text": "Das Verkehrsmuseum mit virtuellem Rundgang durch die Fahrzeughallen."
+    },
+    {
+      "group": "archive",
+      "title": "Wiener Tramwaymuseum (WTM)",
+      "url": "https://tram.at/",
+      "text": "Verein mit über 100 historischen Straßenbahnwagen und Oldtimer-Sonderfahrten."
+    },
+    {
+      "group": "archive",
+      "title": "VEF – Verband der Eisenbahnfreunde",
+      "url": "https://www.vef.at/",
+      "text": "Historische Straßenbahnen zum Mieten („Rent a Bim“) und das Eisenbahnmuseum Schwechat."
+    },
+    {
+      "group": "fotografen",
+      "title": "David Beilby – Vienna",
+      "url": "https://davidbeilby.zenfolio.com/vienna",
+      "text": "Fotoreise durch das Wiener Straßenbahnnetz, Linie für Linie."
+    },
+    {
+      "group": "fotografen",
+      "title": "Wiener Tramwaymuseum – Fotogalerie",
+      "url": "https://ggrexy.zenfolio.com/wtm",
+      "text": "Bilder aus der Remise: Type M, L, Beiwagen und mehr."
+    }
+  ]
+}

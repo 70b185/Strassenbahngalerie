@@ -23,6 +23,7 @@ Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetri
 - **Großansicht:** Vorschau zuerst, dann 1920 px. Blättern mit Pfeiltasten oder Wischen, großer Druck-Knopf, ＋ legt das Bild auf die Druckliste.
 - **Liste „Gedruckt“:** Gedruckte Bilder kommen automatisch auf diese Liste (`localStorage` `sbg-printed`, in Reihenfolge des Hinzufügens). In der Großansicht markiert der Drucker-mit-Haken-Knopf (`#lb-done`) ein Bild von Hand als gedruckt oder nimmt es wieder herunter. Bilder auf der Liste sind in Katalog, Rubrik-Karten und Bild des Tages **ausgeblendet**. Der Schalter `#hide-printed` im Katalog (gespeichert in `sbg-hide-printed`, standardmäßig an) blendet sie wieder ein. Die Liste selbst ist die Pseudo-Rubrik `#k=gedruckt` (zuletzt gedruckt zuerst), dazu gibt es eine grüne Karte auf der Startseite. Die Liste gilt pro Gerät und Browser.
 - **Tägliche Reihenfolge:** Die Sortierung „Gemischt“ ordnet nach `dayHash(Datum + id)`. So gibt es jeden Tag eine neue Reihenfolge, die innerhalb des Tages gleich bleibt.
+- **Links** (`#k=links`, Karte auf der Startseite, Tab „Links“): Liste externer Bildergalerien aus `links.json` (Gruppen + Einträge mit `title`, `url`, `text`, `group`). Gedacht für Angebote, die lizenzrechtlich nicht direkt eingebunden werden dürfen. Neue Links einfach dort eintragen, die Seite muss dafür nicht neu gebaut werden.
 - **Druckliste:** 1, 2 oder 4 Bilder pro Seite (`localStorage` `sbg-basket`). Jeder Ausdruck trägt eine kleine Urheber- und Lizenzangabe.
 - **Rubriken:** Retro (alle Fotos bis 1989, automatisch über `maxYear`), Straßenbahn, U-Bahn, Autobus, Umland (Badner Bahn, S-Bahn, CAT, Regional- und Vertragsbusse), Oldtimer (Museum, Remise, Tramwaytag, Nostalgie; die Rubrik-ID heißt aus historischen Gründen `historisch`).
 - **Tipp für das Druckgerät:** Mit `chrome --kiosk-printing <URL>` druckt Chrome ohne Dialog.
@@ -93,15 +94,16 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 
 ## Geprüfte und abgelehnte Quellen
 
-- **bahnbilder.de:** Die Rechte liegen bei den einzelnen Fotograf:innen, eine Nutzung ist nur mit deren direkter Zustimmung erlaubt (siehe Impressum der Seite). Eine automatische Aufnahme ist deshalb nicht zulässig. Möglich wäre nur, einzelne Fotograf:innen um Erlaubnis zu bitten, oder ein reiner Link zur Wien-Kategorie.
+- **bahnbilder.de:** steht jetzt als Link in `links.json`. Die Rechte liegen bei den einzelnen Fotograf:innen, eine Nutzung ist nur mit deren direkter Zustimmung erlaubt (siehe Impressum der Seite). Eine automatische Aufnahme ist deshalb nicht zulässig. Möglich wäre nur, einzelne Fotograf:innen um Erlaubnis zu bitten, oder ein reiner Link zur Wien-Kategorie.
 
 ## Offene Punkte
 
 1. **API-Schlüssel:** Seit dem 3. 12. abends kommen alle Schlüssel an; das Log zeigt dazu „Europeana-Schlüssel gesetzt: ja“ und „Openverse: mit Zugangsschlüssel“. Openverse erlaubt mit Zugang höchstens 50 Treffer pro Seite; bei 200 kamen 0 Bilder zurück. Lehnt Openverse den Zugang ab, macht der Crawler ohne Schlüssel weiter und schreibt das ins Log. Der Zugang bringt kaum mehr Treffer (~1.700 statt ~1.900), weil Openverse die Treffer pro Suche begrenzt. Mehr Bilder gäbe es nur über zusätzliche Suchbegriffe.
 2. **Etwa 300 Bilder ohne Rubrik** (Titel nur aus Nummern) erscheinen nur unter „Alle“.
 3. **Für den Druck** würden größere Flickr-Fassungen helfen (Openverse liefert meist ~1024 px). Wikimedia-Originale über 40 MP (133 Stück) brauchen beim Drucken lange; nach 25 s greift der Rückfall auf die 1920-px-Fassung.
-4. **Mögliche Erweiterungen:**
-   - mehr Retro-Quellen, z. B. Wien Museum Online-Sammlung (CC0, aber ohne bekannte API) oder ÖNB Labs
+4. **Wien Museum Online Sammlung** (sammlung.wienmuseum.at): Viele Bilder stehen dort unter **CC0** („Open Content“, z. B. historische Straßenbahn- und Stadtbahnfotos). Das wäre eine starke echte Quelle für Retro, falls sich eine maschinenlesbare Schnittstelle findet. Bisher ist sie nur als Link eingebunden.
+5. **Mögliche Erweiterungen:**
+   - mehr Retro-Quellen, z. B. ÖNB Labs
    - Openverse-Suchen nach Fahrzeugtypen
    - ein „Lieblings“-Merker
    - eine eigene Ansicht „schon gedruckt“
