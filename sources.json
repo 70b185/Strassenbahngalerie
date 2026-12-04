@@ -462,23 +462,33 @@
     }
   ],
   "openverse": {
-    "_info": "Openverse durchsucht frei lizenzierte Bilder (v. a. Flickr). Wikimedia wird hier ausgelassen, weil es oben schon direkt abgefragt wird. Treffer müssen 'mustMatch' im Titel/den Tags enthalten.",
+    "_info": "Openverse durchsucht frei lizenzierte Bilder (v. a. Flickr). Wikimedia wird hier ausgelassen, weil es oben schon direkt abgefragt wird. Titel oder Schlagworte müssen einen Ort aus 'mustMatch' als ganzes Wort enthalten (also nicht 'Wienerstraße'); 'exclude' wirft Fremdorte hinaus. Die Rubrik kommt zuerst aus dem Titel, die Schlagworte zählen nur als Rückfall.",
     "enabled": true,
     "excludeSources": [
       "wikimedia"
     ],
     "mustMatch": [
-      "wiener linien",
       "wien",
       "vienna",
       "viena",
       "vienne",
       "wiedeń",
-      "baden",
-      "mödling",
+      "bécs",
+      "beč",
+      "wiener linien",
+      "wiener lokalbahnen",
       "badner bahn",
-      "s-bahn",
+      "baden bei wien",
+      "mödling",
       "schwechat"
+    ],
+    "exclude": [
+      "virginia",
+      "wmata",
+      "fairfax",
+      "washington",
+      "tysons",
+      "\\bva\\b.*metro"
     ],
     "queries": [
       {
@@ -754,13 +764,38 @@
     }
   },
   "europeana": {
-    "_info": "Historische Fotos aus europäischen Archiven (u. a. Österreichische Nationalbibliothek). Nur offene Lizenzen. Treffer müssen einen Ort aus 'mustMatchPlace' und ein Verkehrs-Stichwort (relevance) im Titel/in der Beschreibung haben.",
+    "_info": "Historische Fotos aus europäischen Archiven (u. a. Österreichische Nationalbibliothek). Nur offene Lizenzen. Der TITEL muss einen Ort aus 'mustMatchPlace' als ganzes Wort (also nicht 'Wienerstraße' in Berlin) und ein Verkehrs-Stichwort (relevance) enthalten. 'exclude' wirft Fremdorte hinaus.",
     "enabled": true,
     "mustMatchPlace": [
       "wien",
       "vienna",
-      "wiener",
-      "vienne"
+      "vienne",
+      "viena",
+      "wiedeń",
+      "bécs",
+      "beč",
+      "wiener linien",
+      "wiener straßenbahn",
+      "wiener strassenbahn",
+      "wiener stadtbahn",
+      "wiener tramway",
+      "wiener lokalbahn",
+      "wiener verkehrsbetriebe"
+    ],
+    "exclude": [
+      "berlin",
+      "kreuzberg",
+      "skalitzer",
+      "oranienstra",
+      "görlitzer",
+      "basel",
+      "pariser",
+      "paris",
+      "timi[sș]oara",
+      "graz",
+      "linz",
+      "budapest",
+      "prag"
     ],
     "maxPagesPerQuery": 10,
     "queries": [

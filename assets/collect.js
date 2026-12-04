@@ -24,6 +24,17 @@ export function compileSources(src) {
   };
 }
 
+/**
+ * Kommt einer der Orte als ganzes Wort vor? „wien“ trifft „Wien-Hietzing“ und „Wien:“,
+ * aber nicht „Wienerstraße“ (Berlin). Mehrwortige Einträge wie „wiener linien“ gehen auch.
+ */
+export function placeMatcher(list = []) {
+  if (!list.length) return () => true;
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s_-]+');
+  const rx = new RegExp(`(?<![\\p{L}])(?:${list.map(esc).join('|')})(?![\\p{L}])`, 'iu');
+  return (text) => rx.test(text);
+}
+
 /** Hat der Text erkennbar mit Verkehrsmitteln zu tun? */
 export function isRelevant(text, cfg) {
   return !cfg.relevanceRx?.length || cfg.relevanceRx.some((r) => r.test(text));
@@ -291,7 +302,8 @@ export async function openverseToken(clientId, clientSecret, userAgent) {
 export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPages = 50, userAgent, log = () => {} } = {}) {
   const ov = cfg.openverse;
   if (!ov?.enabled) return images;
-  const must = (ov.mustMatch || []).map((s) => s.toLowerCase());
+  const inPlace = placeMatcher(ov.mustMatch);
+  const ovExclude = (ov.exclude || []).map((s) => new RegExp(s, 'iu'));
   let headers = { ...nodeHeaders(userAgent), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
   let pageSize = token ? 50 : 20; // Openverse erlaubt höchstens 20 (ohne) bzw. 50 (mit Zugang) pro Seite
 
@@ -319,14 +331,22 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
       }
       for (const r of data.results || []) {
         const tagText = (r.tags || []).map((t) => t.name).join(' ');
-        const text = `${r.title || ''} ${tagText}`;
+        const title = r.title || '';
+        const text = `${title} ${tagText}`;
         const lower = text.toLowerCase();
-        if (must.length && !must.some((m) => lower.includes(m))) continue;
+        if (!inPlace(text)) continue;
+        if (ovExclude.some((rx) => rx.test(text))) continue;
         if (cfg.excludeFilesRx.some((rx) => rx.test(text))) continue;
         if (/wikimedia\.org/.test(r.foreign_landing_url || '')) continue;
         if (r.width && r.width < (cfg.minWidth || 0)) continue;
-        const types = detectTypes(text, '', cfg);
-        const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
+        // Rubrik und Typ zuerst aus dem Titel; Schlagworte („bus u-bahn s-bahn …“) nur als Rückfall,
+        // sonst landet ein Straßenbahnfoto gleichzeitig in Autobus, U-Bahn und Umland.
+        const tabsOf = (s) => {
+          const ty = detectTypes(s, '', cfg);
+          return { ty, tabs: new Set([...classify(s, cfg), ...[...ty.values()].filter(Boolean)]) };
+        };
+        let { ty: types, tabs } = tabsOf(title);
+        if (!tabs.size) ({ ty: types, tabs } = tabsOf(text));
         // Nur übernehmen, wenn Titel/Schlagworte erkennbar ein Verkehrsmittel oder die Wiener Linien nennen
         if (!tabs.size && !lower.includes('wiener linien')) continue;
         // Rubrik der Suche nur, wenn das Bild selbst keine eindeutige Rubrik hat
@@ -379,7 +399,8 @@ const first = (v) => (Array.isArray(v) ? v[0] : v) || '';
 export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 600, log = () => {}, userAgent } = {}) {
   const eu = cfg.europeana;
   if (!eu?.enabled) return images;
-  const places = (eu.mustMatchPlace || []).map((s) => s.toLowerCase());
+  const inPlace = placeMatcher(eu.mustMatchPlace);
+  const euExclude = (eu.exclude || []).map((s) => new RegExp(s, 'iu'));
   for (const q of eu.queries) {
     let cursor = '*';
     let added = 0;
@@ -399,16 +420,18 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
         const title = first(it.title) || first(it.dcTitleLangAware && Object.values(it.dcTitleLangAware)[0]);
         const desc = [].concat(it.dcDescription || []).join(' ');
         const text = `${title} ${desc}`;
-        const lower = text.toLowerCase();
-        if (places.length && !places.some((p) => lower.includes(p))) continue;
-        if (!isRelevant(text, cfg)) continue;
+        // Ort und Verkehrsbezug müssen im TITEL stehen: Beschreibungen nennen oft nur das
+        // Museum („Natural History Museum, Vienna“) oder zählen viele Städte auf.
+        if (!inPlace(title)) continue;
+        if (!isRelevant(title, cfg)) continue;
+        if (euExclude.some((rx) => rx.test(text))) continue;
         if (cfg.excludeFilesRx.some((rx) => rx.test(text))) continue;
         const thumb = first(it.edmPreview);
         const full = first(it.edmIsShownBy) || thumb;
         if (!thumb) continue;
         const id = 'e:' + it.id;
-        const types = detectTypes(text, '', cfg);
-        const tabs = new Set([...classify(text, cfg), ...[...types.values()].filter(Boolean)]);
+        const types = detectTypes(title, '', cfg);
+        const tabs = new Set([...classify(title, cfg), ...[...types.values()].filter(Boolean)]);
         if (q.tab && !tabs.size) tabs.add(q.tab);
         const existing = images.get(id);
         if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }

@@ -1,6 +1,6 @@
 # Übergabe: Straßenbahngalerie
 
-Stand: 3. Dezember 2026 · Live: <https://70b185.github.io/Strassenbahngalerie/> · Repo: `70b185/Strassenbahngalerie` (öffentlich, Branch `main`)
+Stand: 4. Dezember 2026 · Live: <https://70b185.github.io/Strassenbahngalerie/> · Repo: `70b185/Strassenbahngalerie` (öffentlich, Branch `main`)
 
 ## Worum es geht
 
@@ -90,6 +90,10 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
   - „U1“ ist sowohl ein Fahrzeugtyp als auch ein Linienname.
 - **Nachtbus-Muster** wie `N\d` verwechselten den Stadtbahn-Typ N1 mit einem Bus und wurden entfernt.
 - **Europeana** liefert vor allem Treffer außerhalb Wiens (z. B. Graz). Der Ortsfilter lässt nur wenig durch. Schwedische Titel („Spårvagn i Wien“) fallen derzeit am `relevance`-Filter durch. Man könnte dort `spårv` ergänzen.
+- **Ortsfilter nur als ganzes Wort** (`placeMatcher` in `collect.js`, seit 4. 12.): Vorher reichte ein Teilwort. So kamen über Europeana Berliner Hochbahn-Ansichtskarten („Wienerstraße“ in Kreuzberg), Basel, Temeswar und sogar Gesteins- und Pflanzenbelege des Naturhistorischen Museums Wien herein (Ort nur in der Beschreibung). Über Openverse kamen die Metro in Washington (Endstation „Vienna“, Virginia), eine Münchner S-Bahn („s-bahn“) und Fremdes über „baden“. Jetzt gilt:
+  - Bei Europeana müssen Ort und Verkehrswort im **Titel** stehen.
+  - Für beide Quellen gibt es eine eigene `exclude`-Liste.
+  - Bei Openverse kommt die Rubrik zuerst aus dem Titel. Die Schlagworte („wien bus u-bahn s-bahn“) haben vorher ein Straßenbahnfoto in vier Rubriken gesteckt.
 - **Die Arbeitsumgebung von Claude** erreicht weder Wikimedia noch github.io (Proxy). Getestet wird mit Mocks (`fetch` ersetzen) und Playwright, wobei Bildanfragen auf lokale Platzhalter umgeleitet werden. `gh` funktioniert, Repo-Secrets lassen sich darüber aber **nicht** setzen (HTTP 403).
 
 ## Geprüfte und abgelehnte Quellen
