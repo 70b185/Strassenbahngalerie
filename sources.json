@@ -900,7 +900,21 @@
       "tarif",
       "uniform",
       "abzeichen",
-      "medaille"
+      "medaille",
+      "grundriss",
+      "aufriss",
+      "querschnitt",
+      "längsschnitt",
+      "\\bschnitte?\\b",
+      "lageplan",
+      "entwurf",
+      "skizze",
+      "projekt",
+      "präsentationsblatt",
+      "\\bdetail\\b",
+      "\\btafel \\d",
+      "london",
+      "plakat"
     ],
     "excludeTypes": [
       "Kartographie",
@@ -918,7 +932,10 @@
       "Stereoskopie",
       "Wertpapiere",
       "Medaillen",
-      "Münzen"
+      "Münzen",
+      "Architektur Handzeichnungen",
+      "Architektur Pläne",
+      "Architektur Drucke"
     ],
     "queries": [
       {

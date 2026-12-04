@@ -110,7 +110,7 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 4. **Wien Museum** – erledigt am 4. 12., über den Kulturpool:
    - Die eigene API der Online Sammlung darf laut Wien Museum nicht weiterverwendet werden.
    - Der Kulturpool (am NHM Wien) bekommt die Daten offiziell vom Wien Museum und hat eine offene Such-API. Zum Stichwort Straßenbahn findet er ~2.000 Objekte, alle CC0.
-   - Aufgenommen werden nur Objekte, deren Titel ein Verkehrsmittel nennt. Hausnummern („152a“) werden vor der Einordnung entfernt, damit sie nicht als Buslinie gelten.
+   - Aufgenommen werden nur Objekte, deren Titel ein Verkehrsmittel nennt. Otto Wagners Stadtbahn-Pläne (Grundriss, Aufriss, Entwurf) sind ausgeschlossen, ebenso Dubletten: Bei gleichem Titel und Jahr bleibt nur das größte Bild, weil das Museum viele Ansichtskarten mehrfach besitzt. Hausnummern („152a“) werden vor der Einordnung entfernt, damit sie nicht als Buslinie gelten.
    - **Einschränkung:** Die Bilder sind nur ~1.000 px breit (`isShownBy`, WebP). Das IIIF-Manifest bietet nichts Größeres. Größere Fassungen gibt es nur über den Download-Knopf auf der Museumsseite, und den darf man nicht maschinell abrufen.
    - Weitere Anbieter im Kulturpool (WIFAR, Volkskundemuseum) haben nur wenige passende Bilder; man könnte sie in `dataProviders` ergänzen.
 5. **Mögliche Erweiterungen:**

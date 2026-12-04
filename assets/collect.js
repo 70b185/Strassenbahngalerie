@@ -483,6 +483,8 @@ export async function crawlKulturpool(cfg, images, { delayMs = 400, log = () => 
   const providers = (kp.dataProviders || []).map((p) => `"${p}"`).join(',');
   const filter = [`edmType:=IMAGE`, `edmRightsReusePolicy:=OPEN`, providers && `dataProvider:=[${providers}]`].filter(Boolean).join(' && ');
   const perPage = Math.min(kp.perPage || 250, 250);
+  // Das Museum besitzt viele Ansichtskarten mehrfach: gleicher Titel + gleiches Jahr → nur das größte Bild behalten
+  const byTitle = new Map();
   for (const q of kp.queries || []) {
     let added = 0;
     for (let page = 1; page <= (kp.maxPagesPerQuery || 20); page++) {
@@ -521,6 +523,16 @@ export async function crawlKulturpool(cfg, images, { delayMs = 400, log = () => 
         let who = first(d.creator) || String(first(d.dcRights)).replace(/^Foto:\s*/i, '').replace(/,?\s*Wien Museum$/i, '');
         if (/^(unbekannt|unknown|anonym|n\.\s*n\.?)$/i.test(who.trim())) who = '';
         const provider = d.dataProvider || 'Kulturpool';
+        const dupKey = `${title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()}|${y || ''}`;
+        const twin = images.get(byTitle.get(dupKey));
+        if (twin) {
+          twin.tabs = [...new Set([...twin.tabs, ...tabs])];
+          if (w * h <= twin.w * twin.h) continue;
+          images.delete(twin.id);
+          twin.tabs.forEach((t) => tabs.add(t)); // Rubriken des Zwillings übernehmen
+          added--;
+        }
+        byTitle.set(dupKey, id);
         images.set(id, {
           id, src: 'kulturpool',
           t: title || 'Ohne Titel',
