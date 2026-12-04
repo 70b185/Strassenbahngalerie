@@ -50,7 +50,8 @@ Die **Bilder liegen nicht im Repo.** Gespeichert sind nur Links, Lizenz, Urheber
 1. **Wikimedia Commons:** `crawlCommons` durchsucht die Kategorien aus `sources.json.commons` in die Breite (`depth`), mit 2 parallelen Anfragen, 250 ms Pause und Retry-After bei HTTP 429.
 2. **Openverse:** `crawlOpenverse` (Flickr u. a., ohne Wikimedia).
 3. **Europeana:** `crawlEuropeana` (historische Archivfotos, nur `reusability=open`).
-4. **Abschluss:** `finalize` ergänzt die Rubriken mit `maxYear` (Retro) und mischt stabil. `pack` erzeugt das kompakte Format.
+4. **Kulturpool:** `crawlKulturpool` (seit 4. 12.). Liefert die CC0-Fotos und -Ansichtskarten des **Wien Museum** über die öffentliche API `api.kulturpool.at/v2/search` (ohne Schlüssel, ohne Ratenlimit). IDs `k:<uuid>`, Quelle `kulturpool`.
+5. **Abschluss:** `finalize` ergänzt die Rubriken mit `maxYear` (Retro) und mischt stabil. `pack` erzeugt das kompakte Format.
 
 ### Kompaktes Format in `gallery.json`
 
@@ -67,6 +68,7 @@ Die **Bilder liegen nicht im Repo.** Gespeichert sind nur Links, Lizenz, Urheber
 | `relevance` | Stichworte für den Verkehrsbezug (für `strict` und Europeana) |
 | `types` | `fromCategories` (Typ aus Kategorienamen, z. B. `Vienna tram type E1` ergibt `E1`), `rules` (Typ aus Titel-Wörtern); beide mit `tab`, sodass der Typ die Rubrik setzt; dazu `aliases` |
 | `exclude` / `excludeFiles` | Regex für Unterkategorien bzw. Dateinamen (andere Städte, Fernzüge, Netzpläne, Fahrpläne, Logos …) |
+| `kulturpool` | `dataProviders`, `titleMustMatch` (der Titel muss ein Verkehrsmittel nennen), `exclude`, `excludeTypes` (dcType wie Kartographie, Stereofotos), `tabs` (erlaubte Rubriken, ohne Oldtimer) |
 | `openverse`, `europeana` | Suchbegriffe; `mustMatch` bzw. `mustMatchPlace` erzwingen einen Wien-Bezug; Rubrik der Suche nur als Rückfall |
 
 ## Aktueller Stand der Daten
@@ -94,7 +96,7 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
   - Bei Europeana müssen Ort und Verkehrswort im **Titel** stehen.
   - Für beide Quellen gibt es eine eigene `exclude`-Liste.
   - Bei Openverse kommt die Rubrik zuerst aus dem Titel. Die Schlagworte („wien bus u-bahn s-bahn“) haben vorher ein Straßenbahnfoto in vier Rubriken gesteckt.
-- **Die Arbeitsumgebung von Claude** erreicht weder Wikimedia noch github.io (Proxy). Getestet wird mit Mocks (`fetch` ersetzen) und Playwright, wobei Bildanfragen auf lokale Platzhalter umgeleitet werden. `gh` funktioniert, Repo-Secrets lassen sich darüber aber **nicht** setzen (HTTP 403).
+- **Die Arbeitsumgebung von Claude** erreicht weder Wikimedia noch github.io noch api.kulturpool.at (Proxy); WebFetch kommt an die Kulturpool-API heran und eignet sich für Stichproben. Getestet wird mit Mocks (`fetch` ersetzen) und Playwright, wobei Bildanfragen auf lokale Platzhalter umgeleitet werden. `gh` funktioniert, Repo-Secrets lassen sich darüber aber **nicht** setzen (HTTP 403).
 
 ## Geprüfte und abgelehnte Quellen
 
@@ -105,9 +107,14 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 1. **API-Schlüssel:** Seit dem 3. 12. abends kommen alle Schlüssel an; das Log zeigt dazu „Europeana-Schlüssel gesetzt: ja“ und „Openverse: mit Zugangsschlüssel“. Openverse erlaubt mit Zugang höchstens 50 Treffer pro Seite; bei 200 kamen 0 Bilder zurück. Lehnt Openverse den Zugang ab, macht der Crawler ohne Schlüssel weiter und schreibt das ins Log. Der Zugang bringt kaum mehr Treffer (~1.700 statt ~1.900), weil Openverse die Treffer pro Suche begrenzt. Mehr Bilder gäbe es nur über zusätzliche Suchbegriffe.
 2. **Etwa 300 Bilder ohne Rubrik** (Titel nur aus Nummern) erscheinen nur unter „Alle“.
 3. **Für den Druck** würden größere Flickr-Fassungen helfen (Openverse liefert meist ~1024 px). Wikimedia-Originale über 40 MP (133 Stück) brauchen beim Drucken lange; nach 25 s greift der Rückfall auf die 1920-px-Fassung.
-4. **Wien Museum Online Sammlung** (sammlung.wienmuseum.at): Viele Bilder stehen dort unter **CC0** („Open Content“, z. B. historische Straßenbahn- und Stadtbahnfotos). Das wäre eine starke echte Quelle für Retro, falls sich eine maschinenlesbare Schnittstelle findet. Bisher ist sie nur als Link eingebunden.
+4. **Wien Museum** – erledigt am 4. 12., über den Kulturpool:
+   - Die eigene API der Online Sammlung darf laut Wien Museum nicht weiterverwendet werden.
+   - Der Kulturpool (am NHM Wien) bekommt die Daten offiziell vom Wien Museum und hat eine offene Such-API. Zum Stichwort Straßenbahn findet er ~2.000 Objekte, alle CC0.
+   - Aufgenommen werden nur Objekte, deren Titel ein Verkehrsmittel nennt. Hausnummern („152a“) werden vor der Einordnung entfernt, damit sie nicht als Buslinie gelten.
+   - **Einschränkung:** Die Bilder sind nur ~1.000 px breit (`isShownBy`, WebP). Das IIIF-Manifest bietet nichts Größeres. Größere Fassungen gibt es nur über den Download-Knopf auf der Museumsseite, und den darf man nicht maschinell abrufen.
+   - Weitere Anbieter im Kulturpool (WIFAR, Volkskundemuseum) haben nur wenige passende Bilder; man könnte sie in `dataProviders` ergänzen.
 5. **Mögliche Erweiterungen:**
-   - mehr Retro-Quellen, z. B. ÖNB Labs
+   - mehr Retro-Quellen, z. B. ÖNB Labs; der Kulturpool hat auch OAI-PMH und tägliche Datensätze
    - Openverse-Suchen nach Fahrzeugtypen
    - ein „Lieblings“-Merker
    - eine eigene Ansicht „schon gedruckt“

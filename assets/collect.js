@@ -457,6 +457,93 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
   return images;
 }
 
+// ---------- Kulturpool (u. a. Wien Museum, CC0) ----------
+// Öffentliche Such-API des österreichischen Kulturpools (https://api.kulturpool.at/reference/),
+// ohne Schlüssel. Die Wien-Museum-Bilder kommen so über den offiziellen Weg (Kulturpool liefert
+// auch an Europeana); die interne API der Online Sammlung darf laut Wien Museum nicht genutzt werden.
+
+const KULTURPOOL_API = 'https://api.kulturpool.at/v2/search';
+
+/** „"WIEN II., …" (Originaltitel) 2., Vorgartenstraße …“ → beschreibender Teil ohne Zusätze. */
+export function kulturpoolTitle(t = '') {
+  let s = String(t);
+  const i = s.indexOf('(Originaltitel)');
+  if (i >= 0 && s.slice(i + 15).trim().length > 5) s = s.slice(i + 15);
+  return s.replace(/\((Originaltitel|Beschreibender Titel|Titel|Reproduktion)\)/g, '')
+    .replace(/\s+/g, ' ').replace(/^[\s,;–-]+|[\s,;–-]+$/g, '').slice(0, 160);
+}
+
+export async function crawlKulturpool(cfg, images, { delayMs = 400, log = () => {}, userAgent } = {}) {
+  const kp = cfg.kulturpool;
+  if (!kp?.enabled) return images;
+  const titleRx = (kp.titleMustMatch || []).map((s) => new RegExp(s, 'iu'));
+  const exclRx = (kp.exclude || []).map((s) => new RegExp(s, 'iu'));
+  const badTypes = new Set(kp.excludeTypes || []);
+  const allowedTabs = new Set(kp.tabs || cfg.tabs?.map((t) => t.id) || []);
+  const providers = (kp.dataProviders || []).map((p) => `"${p}"`).join(',');
+  const filter = [`edmType:=IMAGE`, `edmRightsReusePolicy:=OPEN`, providers && `dataProvider:=[${providers}]`].filter(Boolean).join(' && ');
+  const perPage = Math.min(kp.perPage || 250, 250);
+  for (const q of kp.queries || []) {
+    let added = 0;
+    for (let page = 1; page <= (kp.maxPagesPerQuery || 20); page++) {
+      const qs = new URLSearchParams({ q: q.q, filter_by: filter, per_page: String(perPage), page: String(page), facet_by: '' });
+      let data;
+      try {
+        data = await getJson(`${KULTURPOOL_API}?${qs}`, { headers: nodeHeaders(userAgent) });
+      } catch (e) {
+        log(`  ! Kulturpool "${q.q}" S.${page}: ${e.message}`);
+        break;
+      }
+      for (const { document: d } of data.hits || []) {
+        if (!d?.uuid || !d.previewImage || !d.isShownBy) continue;
+        const rights = [].concat(d.edmRightsName || []);
+        if (![].concat(d.edmRightsReusePolicy || []).includes('OPEN')) continue;
+        const title = kulturpoolTitle(d.title);
+        const full = String(d.title || '');
+        if (titleRx.length && !titleRx.some((r) => r.test(full))) continue;
+        if (exclRx.some((r) => r.test(full)) || cfg.excludeFilesRx.some((r) => r.test(full))) continue;
+        if ([].concat(d.dcType || []).some((t) => badTypes.has(t))) continue;
+        // Hausnummern („Vorgartenstraße 152a“) sähen sonst wie Buslinien („13A“) aus
+        const forClass = full.replace(/((?:stra(?:ß|ss)e|gasse|platz|weg|ring|kai|zeile|allee|markt|lände|gürtel|steig|hof)\.?)\s+\d+[a-z]?(?:\s*[-–]\s*\d+[a-z]?)?\b/giu, '$1');
+        const types = detectTypes(forClass, '', cfg);
+        const tabs = new Set([...classify(forClass, cfg), ...[...types.values()].filter(Boolean)].filter((t) => allowedTabs.has(t)));
+        if (!tabs.size) tabs.add(q.tab || 'strassenbahn');
+        const id = 'k:' + d.uuid;
+        const existing = images.get(id);
+        if (existing) { existing.tabs = [...new Set([...existing.tabs, ...tabs])]; continue; }
+        // Größe aus Megapixel und Seitenverhältnis; fehlt sie, übernimmt die Kachel das Verhältnis nach dem Laden
+        const mp = +d.imageMegapixel, ar = +d.imageAspectRatio;
+        const known = mp > 0 && ar > 0;
+        const w = known ? Math.round(Math.sqrt(mp * 1e6 * ar)) : 1200;
+        const h = known ? Math.round(w / ar) : 900;
+        const fromDate = Number.isFinite(d.dateMin) ? new Date(d.dateMin * 1000).getUTCFullYear() : null;
+        const y = yearIn([].concat(d.date || []).join(' ')) || (fromDate >= 1860 && fromDate <= THIS_YEAR ? fromDate : null);
+        let who = first(d.creator) || String(first(d.dcRights)).replace(/^Foto:\s*/i, '').replace(/,?\s*Wien Museum$/i, '');
+        if (/^(unbekannt|unknown|anonym|n\.\s*n\.?)$/i.test(who.trim())) who = '';
+        const provider = d.dataProvider || 'Kulturpool';
+        images.set(id, {
+          id, src: 'kulturpool',
+          t: title || 'Ohne Titel',
+          th: d.previewImage, v: d.isShownBy, o: d.isShownBy,
+          p: d.isShownAt || d.url,
+          w, h, ...(known ? {} : { nd: true }),
+          a: [who, provider].filter(Boolean).join(' / ').slice(0, 120),
+          l: rights.includes('CC0') ? 'CC0' : rights.includes('Public Domain') ? 'Public Domain' : licenseFromUrl(first(d.edmRights)),
+          y,
+          vt: [...types.keys()],
+          tabs: [...tabs],
+        });
+        added++;
+      }
+      if (!data.hits?.length || page * perPage >= (data.found || 0)) break;
+      await sleep(delayMs);
+    }
+    log(`» Kulturpool "${q.q}": ${added} neue Bilder, gesamt ${images.size}`);
+    await sleep(delayMs);
+  }
+  return images;
+}
+
 // ---------- Kompaktes Speicherformat für data/gallery.json ----------
 
 const UPLOAD = 'https://upload.wikimedia.org/wikipedia/commons/';

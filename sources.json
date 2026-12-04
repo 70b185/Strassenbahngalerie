@@ -851,5 +851,123 @@
         "tab": "historisch"
       }
     ]
+  },
+  "kulturpool": {
+    "_info": "Österreichischer Kulturpool (api.kulturpool.at, ohne Schlüssel). Liefert vor allem historische Fotos und Ansichtskarten des Wien Museum unter CC0, ca. 1.000 px breit. Nur offene Lizenzen ('edmRightsReusePolicy OPEN'). Der Titel muss ein Verkehrsmittel aus 'titleMustMatch' nennen, sonst kämen Straßenansichten, auf denen nur nebenbei eine Straßenbahn fährt. 'tabs' begrenzt die möglichen Rubriken (Oldtimer passt nicht zu Archivfotos; Retro kommt automatisch über das Jahr).",
+    "enabled": true,
+    "dataProviders": [
+      "Wien Museum"
+    ],
+    "perPage": 250,
+    "maxPagesPerQuery": 20,
+    "tabs": [
+      "strassenbahn",
+      "ubahn",
+      "autobus",
+      "umland"
+    ],
+    "titleMustMatch": [
+      "stra(ß|ss)enbahn",
+      "tramway",
+      "\\btram\\b",
+      "pferde(tramway|bahn)",
+      "dampftramway",
+      "stadtbahn",
+      "u-bahn",
+      "autobus",
+      "omnibus",
+      "\\bbus\\b",
+      "remise",
+      "betriebsbahnhof",
+      "triebwagen",
+      "beiwagen",
+      "lokalbahn",
+      "badner bahn"
+    ],
+    "exclude": [
+      "\\bplan\\b",
+      "plan des",
+      "netzes",
+      "netzplan",
+      "fahrschein",
+      "fahrkarte",
+      "banknote",
+      "aktie",
+      "exlibris",
+      "bilanz",
+      "bericht",
+      "statut",
+      "tarif",
+      "uniform",
+      "abzeichen",
+      "medaille"
+    ],
+    "excludeTypes": [
+      "Kartographie",
+      "Thematische Karten",
+      "Gesamtpläne",
+      "Architektur Pläne",
+      "Papiergeld",
+      "Exlibris",
+      "Zeitungsausschnitte",
+      "Periodika/Zeitschriften/Zeitungen",
+      "Architektur Zeitschriften/Zeitungen",
+      "Dokumente",
+      "Stereonegative",
+      "Stereofotos",
+      "Stereoskopie",
+      "Wertpapiere",
+      "Medaillen",
+      "Münzen"
+    ],
+    "queries": [
+      {
+        "q": "Straßenbahn"
+      },
+      {
+        "q": "Strassenbahn"
+      },
+      {
+        "q": "Tramway"
+      },
+      {
+        "q": "Pferdetramway"
+      },
+      {
+        "q": "Pferdebahn"
+      },
+      {
+        "q": "Dampftramway"
+      },
+      {
+        "q": "Stadtbahn"
+      },
+      {
+        "q": "Betriebsbahnhof"
+      },
+      {
+        "q": "Remise"
+      },
+      {
+        "q": "Autobus",
+        "tab": "autobus"
+      },
+      {
+        "q": "Omnibus",
+        "tab": "autobus"
+      },
+      {
+        "q": "U-Bahn",
+        "tab": "ubahn"
+      },
+      {
+        "q": "Badner Bahn",
+        "tab": "umland"
+      },
+      {
+        "q": "Lokalbahn",
+        "tab": "umland"
+      }
+    ]
   }
 }

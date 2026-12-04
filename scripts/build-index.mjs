@@ -6,6 +6,7 @@
 //   node scripts/build-index.mjs --quick         # schneller Testlauf (Tiefe 1, max. 200 je Kategorie)
 //   node scripts/build-index.mjs --no-openverse  # ohne Openverse
 //   node scripts/build-index.mjs --no-europeana  # ohne Europeana
+//   node scripts/build-index.mjs --no-kulturpool # ohne Kulturpool (Wien Museum)
 //
 // Optional: OPENVERSE_CLIENT_ID / OPENVERSE_CLIENT_SECRET (mehr Openverse-Treffer),
 //           EUROPEANA_KEY (eigener Europeana-Schlüssel statt des Demo-Schlüssels)
@@ -13,7 +14,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileSources, crawlCommons, crawlOpenverse, crawlEuropeana, openverseToken, finalize, pack } from '../assets/collect.js';
+import { compileSources, crawlCommons, crawlOpenverse, crawlEuropeana, crawlKulturpool, openverseToken, finalize, pack } from '../assets/collect.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
@@ -43,6 +44,10 @@ if (!args.has('--no-openverse')) {
 
 if (!args.has('--no-europeana')) {
   await crawlEuropeana(cfg, images, { key: process.env.EUROPEANA_KEY || 'api2demo', log });
+}
+
+if (!args.has('--no-kulturpool')) {
+  await crawlKulturpool(cfg, images, { log });
 }
 
 const list = finalize(images, cfg);
