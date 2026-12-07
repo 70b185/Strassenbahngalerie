@@ -297,23 +297,23 @@ main { padding: 12px max(12px, env(safe-area-inset-left)) 40px; }
 
 /* ---------- Druck ---------- */
 /* Immer A4, 10 mm weißer Rand. Hoch- oder Querformat setzt app.js als eigene @page-Regel
-   (keine benannten Seiten: die erzeugen in manchen Browsern eine leere erste Seite). */
+   Standard ist Querformat (keine benannten Seiten: die erzeugen in manchen Browsern eine leere erste Seite). */
 #print-root { display: none; }
-@page { size: A4 portrait; margin: 10mm; }
+@page { size: A4 landscape; margin: 10mm; }
 
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; background: #fff !important; }
   body > *:not(#print-root) { display: none !important; }
   #print-root { display: block; }
-  /* Seitenhöhe knapp unter der Druckfläche (A4 hoch 277 mm, quer 190 mm), damit nichts überläuft */
+  /* Seitenhöhe knapp unter der Druckfläche (A4 quer 190 mm, hoch 277 mm), damit nichts überläuft */
   .pg {
-    box-sizing: border-box; width: 100%; height: 274mm; margin: 0; padding: 0;
+    box-sizing: border-box; width: 100%; height: 187mm; margin: 0; padding: 0;
     display: grid; gap: 6mm; grid-template-rows: minmax(0, 1fr);
     break-before: auto; break-inside: avoid; break-after: page; page-break-after: always; overflow: hidden;
   }
   .pg:last-child { break-after: auto; page-break-after: auto; }
-  .pg.quer { height: 187mm; }
-  .pg.n2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .pg.hoch { height: 274mm; }
+  .pg.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg.n4 { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
   .pg figure { margin: 0; min-height: 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   /* Bild mittig, so groß wie möglich (auch kleine Bilder werden hochskaliert) */

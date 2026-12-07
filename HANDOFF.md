@@ -15,7 +15,7 @@ Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetri
 
 ## Was die Seite kann
 
-- **Startseite:** großes *Bild des Tages*, je Tag stabil. Der Knopf **Drucken** druckt es auf eine A4-Seite, breite Bilder im Querformat, und zwar mit dem Original in voller Auflösung. **Anderes Bild** schlägt ein anderes vor. Gedruckte Bilder werden in `localStorage` (`sbg-printed`) gemerkt und nicht mehr vorgeschlagen. Bevorzugt werden Bilder mit mindestens 1.200 px Breite. Darunter liegen große Rubrik-Karten; Retro ist doppelt so breit und grün.
+- **Startseite:** großes *Bild des Tages*, je Tag stabil. Der Knopf **Drucken** druckt es auf eine A4-Seite, standardmäßig im Querformat (nur einzelne hohe Bilder im Hochformat), und zwar mit dem Original in voller Auflösung. **Anderes Bild** schlägt ein anderes vor. Gedruckte Bilder werden in `localStorage` (`sbg-printed`) gemerkt und nicht mehr vorgeschlagen. Bevorzugt werden Bilder mit mindestens 1.200 px Breite. Darunter liegen große Rubrik-Karten; Retro ist doppelt so breit und grün.
 - **Katalog** (`#k=<rubrik>`):
   - Typ-Chips mit Mini-Vorschau (`t=`), Jahrzehnt-Zeitleiste (`j=`) und Sortierung (`s=` mit den Werten `old`, `new`, `typ`).
   - Suche, Raster im Blocksatz, das beim Scrollen nachlädt.

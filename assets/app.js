@@ -639,7 +639,7 @@ async function printImages(recs, perPage) {
     const group = recs.slice(i, i + perPage);
     const pg = document.createElement('section');
     pg.className = `pg n${perPage}`;
-    if (perPage === 1 && group[0].w > group[0].h) pg.classList.add('quer');
+    if (perPage === 1 && group[0].h > group[0].w) pg.classList.add('hoch');
     for (const r of group) {
       const fig = document.createElement('figure');
       const img = new Image();
@@ -653,11 +653,11 @@ async function printImages(recs, perPage) {
     }
     root.append(pg);
   }
-  // Immer A4; ein einzelnes breites Bild im Querformat, sonst Hochformat
-  const quer = perPage === 1 && recs[0].w > recs[0].h;
+  // Immer A4 quer; nur ein einzelnes hohes Bild kommt ins Hochformat
+  const hoch = perPage === 1 && recs[0].h > recs[0].w;
   let pageStyle = $('#print-page');
   if (!pageStyle) { pageStyle = document.createElement('style'); pageStyle.id = 'print-page'; document.head.append(pageStyle); }
-  pageStyle.textContent = `@page { size: A4 ${quer ? 'landscape' : 'portrait'}; margin: 10mm; }`;
+  pageStyle.textContent = `@page { size: A4 ${hoch ? 'portrait' : 'landscape'}; margin: 10mm; }`;
   toast('Bild wird vorbereitet …', 0);
   await Promise.all(imgs.map(({ img, r }) => new Promise((res) => {
     const done = () => res();
