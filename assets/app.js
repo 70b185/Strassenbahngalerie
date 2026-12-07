@@ -653,6 +653,11 @@ async function printImages(recs, perPage) {
     }
     root.append(pg);
   }
+  // Immer A4; ein einzelnes breites Bild im Querformat, sonst Hochformat
+  const quer = perPage === 1 && recs[0].w > recs[0].h;
+  let pageStyle = $('#print-page');
+  if (!pageStyle) { pageStyle = document.createElement('style'); pageStyle.id = 'print-page'; document.head.append(pageStyle); }
+  pageStyle.textContent = `@page { size: A4 ${quer ? 'landscape' : 'portrait'}; margin: 10mm; }`;
   toast('Bild wird vorbereitet …', 0);
   await Promise.all(imgs.map(({ img, r }) => new Promise((res) => {
     const done = () => res();

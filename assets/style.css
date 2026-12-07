@@ -296,25 +296,29 @@ main { padding: 12px max(12px, env(safe-area-inset-left)) 40px; }
 }
 
 /* ---------- Druck ---------- */
+/* Immer A4, 10 mm weißer Rand. Hoch- oder Querformat setzt app.js als eigene @page-Regel
+   (keine benannten Seiten: die erzeugen in manchen Browsern eine leere erste Seite). */
 #print-root { display: none; }
 @page { size: A4 portrait; margin: 10mm; }
-@page quer { size: A4 landscape; margin: 10mm; }
 
 @media print {
-  body { background: #fff; }
+  html, body { margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; background: #fff !important; }
   body > *:not(#print-root) { display: none !important; }
   #print-root { display: block; }
+  /* Seitenhöhe knapp unter der Druckfläche (A4 hoch 277 mm, quer 190 mm), damit nichts überläuft */
   .pg {
-    height: 276mm; display: grid; gap: 6mm;
-    break-after: page; page-break-after: always; overflow: hidden;
+    box-sizing: border-box; width: 100%; height: 274mm; margin: 0; padding: 0;
+    display: grid; gap: 6mm; grid-template-rows: minmax(0, 1fr);
+    break-before: auto; break-inside: avoid; break-after: page; page-break-after: always; overflow: hidden;
   }
   .pg:last-child { break-after: auto; page-break-after: auto; }
-  .pg.quer { page: quer; height: 189mm; }
-  .pg.n2 { grid-template-rows: 1fr 1fr; }
-  .pg.n4 { grid-template: 1fr 1fr / 1fr 1fr; }
-  .pg figure { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .pg img { max-width: 100%; max-height: calc(100% - 6mm); min-height: 0; object-fit: contain; }
-  .pg figcaption { margin-top: 1.5mm; font: 7.5pt/1.2 var(--sign); color: #777; text-align: center; max-width: 100%; }
+  .pg.quer { height: 187mm; }
+  .pg.n2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .pg.n4 { grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); }
+  .pg figure { margin: 0; min-height: 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  /* Bild mittig, so groß wie möglich (auch kleine Bilder werden hochskaliert) */
+  .pg img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: contain; object-position: center; }
+  .pg figcaption { flex: none; margin-top: 1.5mm; font: 7.5pt/1.2 var(--sign); color: #777; text-align: center; max-width: 100%; }
 }
 .toast { white-space: nowrap; }
 @media (max-width: 700px) { .toast { bottom: auto; top: 16px; } }
