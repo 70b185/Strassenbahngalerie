@@ -216,7 +216,7 @@ function commonsRecord(f) {
     w: ii.width,
     h: ii.height,
     p: ii.descriptionurl,
-    a: stripHtml(m.Artist?.value).slice(0, 120),
+    a: stripHtml(m.Artist?.value).slice(0, 300),
     l: stripHtml(m.LicenseShortName?.value),
     lu: m.LicenseUrl?.value || '',
     y: yearIn(stripHtml(m.DateTimeOriginal?.value)) || yearIn(prettyTitle(f.title)),
@@ -364,7 +364,7 @@ export async function crawlOpenverse(cfg, images, { token, delayMs = 3500, maxPa
           w: r.width || 1200,
           h: r.height || 900,
           p: r.foreign_landing_url,
-          a: (r.creator || '').slice(0, 120),
+          a: (r.creator || '').slice(0, 300),
           l: `CC ${String(r.license || '').toUpperCase()} ${r.license_version || ''}`.replace('CC CC0', 'CC0').replace('CC PDM', 'Public Domain').trim(),
           lu: r.license_url || '',
           y: yearIn(r.title) || yearIn(tagText),
@@ -441,7 +441,7 @@ export async function crawlEuropeana(cfg, images, { key = 'api2demo', delayMs = 
           th: thumb, v: full, o: full,
           p: it.guid || `https://www.europeana.eu/item${it.id}`,
           w: 1200, h: 900, nd: true,
-          a: String(first(it.dcCreator) || first(it.dataProvider) || '').slice(0, 120),
+          a: String(first(it.dcCreator) || first(it.dataProvider) || '').slice(0, 300),
           l: licenseFromUrl(first(it.rights)),
           y: yearIn(first(it.year)) || yearIn(title) || yearIn(desc),
           vt: [...types.keys()],
@@ -539,7 +539,7 @@ export async function crawlKulturpool(cfg, images, { delayMs = 400, log = () => 
           th: d.previewImage, v: d.isShownBy, o: d.isShownBy,
           p: d.isShownAt || d.url,
           w, h, ...(known ? {} : { nd: true }),
-          a: [who, provider].filter(Boolean).join(' / ').slice(0, 120),
+          a: [who, provider].filter(Boolean).join(' / ').slice(0, 300),
           l: rights.includes('CC0') ? 'CC0' : rights.includes('Public Domain') ? 'Public Domain' : licenseFromUrl(first(d.edmRights)),
           y,
           vt: [...types.keys()],
@@ -556,6 +556,23 @@ export async function crawlKulturpool(cfg, images, { delayMs = 400, log = () => 
   return images;
 }
 
+// ---------- Lizenz-Links ----------
+
+/** Link zum Lizenztext; aus dem Lizenznamen abgeleitet, wenn die Quelle keinen liefert. */
+export function licenseUrl(l = '', lu = '') {
+  if (/^https?:\/\//i.test(lu)) return lu.replace(/^http:/i, 'https:');
+  const s = String(l).trim();
+  let m = s.match(/^CC BY((?:-(?:NC|ND|SA))*) (\d\.\d)(?: ([a-z]{2}))?$/i);
+  if (m) return `https://creativecommons.org/licenses/by${m[1].toLowerCase()}/${m[2]}/${m[3] ? m[3].toLowerCase() + '/' : ''}`;
+  if (/^CC0/i.test(s)) return 'https://creativecommons.org/publicdomain/zero/1.0/';
+  if (/^GFDL/i.test(s)) return 'https://www.gnu.org/licenses/old-licenses/fdl-1.2.html';
+  if (/^FAL$/i.test(s)) return 'https://artlibre.org/licence/lal/de1-3/';
+  return '';
+}
+
+/** Nur http(s)-Adressen zulassen (Schutz vor javascript:- und data:-Links aus fremden Daten). */
+export const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
+
 // ---------- Kompaktes Speicherformat für data/gallery.json ----------
 
 const UPLOAD = 'https://upload.wikimedia.org/wikipedia/commons/';
@@ -564,6 +581,9 @@ export function pack(r) {
   const base = { w: r.w, h: r.h, g: r.tabs };
   if (r.a) base.a = r.a;
   if (r.l) base.l = r.l;
+  // Lizenz-Link nur speichern, wenn er sich nicht aus dem Namen ergibt
+  const lu = licenseUrl('', r.lu);
+  if (lu && lu !== licenseUrl(r.l)) base.lu = lu;
   if (r.vt?.length) base.vt = r.vt;
   if (r.nd) base.nd = 1;
   if (r.y) base.y = r.y;
@@ -593,10 +613,11 @@ export function unpack(x) {
     return {
       id: 'c:' + fileName, src: 'commons', t: x.t || prettyTitle(fileName), th, v, o,
       p: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(fileName.replace(/ /g, '_')),
-      w: x.w, h: x.h, a: x.a || '', l: x.l || '', y: x.y || null, dc: x.dc || null, vt: x.vt || [], tabs: x.g || [],
+      w: x.w, h: x.h, a: x.a || '', l: x.l || '', lu: licenseUrl(x.l, x.lu), y: x.y || null, dc: x.dc || null, vt: x.vt || [], tabs: x.g || [],
     };
   }
-  return { id: x.i, src: x.s, t: x.t, th: x.th, v: x.o, o: x.o, p: x.p, w: x.w, h: x.h, a: x.a || '', l: x.l || '', y: x.y || null, dc: x.dc || null, vt: x.vt || [], nd: !!x.nd, tabs: x.g || [] };
+  const o = safeUrl(x.o);
+  return { id: x.i, src: x.s, t: x.t, th: safeUrl(x.th), v: o, o, p: safeUrl(x.p), w: x.w, h: x.h, a: x.a || '', l: x.l || '', lu: licenseUrl(x.l, x.lu), y: x.y || null, dc: x.dc || null, vt: x.vt || [], nd: !!x.nd, tabs: x.g || [] };
 }
 
 // Stabil gemischte Reihenfolge, damit die Galerie abwechslungsreich ist

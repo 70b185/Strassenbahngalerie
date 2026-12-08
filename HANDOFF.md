@@ -119,6 +119,14 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
    - ein „Lieblings“-Merker
    - eine eigene Ansicht „schon gedruckt“
 
+## Rechtliches und Sicherheit (8. 12. 2026)
+
+- **Urhebernennung:** `creditNodes` in `app.js` zeigt Urheber:in, Lizenz (verlinkt) und Quelle beim Bild des Tages (`#today-credit`) und in der Großansicht. Der Lizenz-Link kommt aus `licenseUrl` in `collect.js` (aus dem Lizenznamen abgeleitet; `lu` wird nur gespeichert, wenn er davon abweicht). Urhebertexte werden erst nach 300 Zeichen gekürzt. Commons-„Attribution“ heißt auf der Seite „Freie Nutzung mit Namensnennung“.
+- **Schriften** liegen in `assets/fonts/` (Barlow, OFL), es gibt keine Verbindung zu Google Fonts mehr. Nicht wieder extern einbinden (DSGVO).
+- **`impressum.html`:** Offenlegung nach § 25 MedienG und Datenschutzhinweis.
+- **Content-Security-Policy** als `<meta>` in `index.html`: nur eigene Skripte; Bilder von beliebigen https-Quellen; `fetch` nur zur eigenen Seite und zu `commons.wikimedia.org`. Neue Datenquellen im Browser dort ergänzen. Adressen aus fremden Daten laufen durch `safeUrl` (nur http/https).
+- **Werbung oder Verkauf nur nach Prüfung:** ~1.100 Flickr-Bilder sind „nicht kommerziell“ (NC).
+
 ## Arbeitsweise
 
 - Commits enden mit `Co-Authored-By`/`Claude-Session`. Direkt auf `main` pushen ist üblich. Vorher `git pull --rebase`, weil der Workflow `data/gallery.json` committet.

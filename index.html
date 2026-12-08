@@ -7,9 +7,9 @@
   <meta name="description" content="Bilder von Straßenbahnen, U-Bahnen und Autobussen in Wien und Umgebung – von früher bis heute, zum Ansehen und Ausdrucken.">
   <meta name="theme-color" content="#f2e8d5">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://commons.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -83,6 +83,7 @@
         <img id="today-img" alt="" referrerpolicy="no-referrer">
         <span class="today-tag" id="today-tag"></span>
       </button>
+      <p class="today-credit" id="today-credit"></p>
       <div class="today-actions">
         <button class="big-btn print" id="today-print"><svg><use href="#i-print"/></svg><span>Drucken</span></button>
         <button class="big-btn" id="today-next"><svg><use href="#i-shuffle"/></svg><span>Anderes Bild</span></button>
@@ -108,8 +109,9 @@
 
   <footer class="foot">
     <span id="stats"></span>
-    <span>Fotos: Wikimedia Commons, Europeana &amp; Openverse – jeweilige Urheber:innen, freie Lizenzen.</span>
+    <span>Fotos: Wikimedia Commons, Wien Museum (über Kulturpool), Europeana &amp; Openverse – jeweilige Urheber:innen, freie Lizenzen. Urheber:in und Lizenz stehen bei jedem Bild.</span>
     <span>Kein offizielles Angebot der Wiener Linien oder anderer Verkehrsbetriebe.</span>
+    <a href="impressum.html">Impressum &amp; Datenschutz</a>
   </footer>
 
   <!-- Großansicht -->
