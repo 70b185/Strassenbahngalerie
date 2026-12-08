@@ -396,7 +396,6 @@ body.is-home .tabs { visibility: hidden; }
 .cat-label b { font: 700 26px/1 var(--sign); letter-spacing: .05em; text-transform: uppercase; }
 .cat-label small { margin-left: auto; font: 500 16px/1 var(--sign); opacity: .6; }
 /* Retro hervorheben: Sepia-Rahmen und Wagner-Grün */
-.cat-retro { grid-column: span 2; aspect-ratio: auto; min-height: 260px; }
 .cat-retro img { filter: sepia(.35) contrast(1.05); }
 .cat-retro .cat-label { background: var(--green); }
 .cat-retro .cat-label svg { background: var(--cream); color: var(--green); }
@@ -406,7 +405,6 @@ body.is-home .tabs { visibility: hidden; }
   .cat-label b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
   .cat-label svg { width: 20px; height: 20px; }
   .cat-label small { display: none; }
-  .cat-retro { min-height: 180px; }
 }
 
 /* Retro-Reiter in Wagner-Grün */
