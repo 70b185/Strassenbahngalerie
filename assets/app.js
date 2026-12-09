@@ -1,4 +1,4 @@
-import { unpack, compileSources, crawlCommons, finalize, decadeOf, safeUrl } from './collect.js';
+import { unpack, compileSources, crawlCommons, finalize, decadeOf, safeUrl } from './collect.js?v=20261209';
 
 const $ = (s) => document.querySelector(s);
 const ICONS = { links: 'i-link', gedruckt: 'i-printed', alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };

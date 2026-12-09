@@ -127,6 +127,8 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
 - **Content-Security-Policy** als `<meta>` in `index.html`: nur eigene Skripte; Bilder von beliebigen https-Quellen; `fetch` nur zur eigenen Seite und zu `commons.wikimedia.org`. Neue Datenquellen im Browser dort ergänzen. Adressen aus fremden Daten laufen durch `safeUrl` (nur http/https).
 - **Werbung oder Verkauf nur nach Prüfung:** ~1.100 Flickr-Bilder sind „nicht kommerziell“ (NC).
 
+- **Zwischenspeicher:** `index.html` lädt CSS und JS mit `?v=<Datum>`. Nach Änderungen an `style.css`, `app.js` oder `collect.js` die Nummer dort (und im Import oben in `app.js`) erhöhen, sonst sehen Besucher bis zu 10 Minuten die alte Fassung.
+
 ## Arbeitsweise
 
 - Commits enden mit `Co-Authored-By`/`Claude-Session`. Direkt auf `main` pushen ist üblich. Vorher `git pull --rebase`, weil der Workflow `data/gallery.json` committet.
