@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://commons.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261209">
-  <link rel="stylesheet" href="assets/style.css?v=20261209">
+  <link rel="stylesheet" href="assets/style.css?v=20261209b">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,6 +27,8 @@
       <symbol id="i-printed" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><path d="m9 15 2 2 4-4"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
       <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 7h3c4.5 0 6.5 10 11 10h3M3.5 17h3c1.6 0 2.8-1.2 3.8-2.8M13.7 9.8C14.7 8.2 15.9 7 17.5 7h3M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
       <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><rect x="7" y="14" width="10" height="6.5" rx="1"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
@@ -59,6 +61,7 @@
           <input type="search" id="q" placeholder="Suchen" aria-label="Bilder durchsuchen" autocomplete="off">
         </label>
         <button class="icon-btn catalog-only hide-btn" id="hide-printed" hidden aria-pressed="true"><svg><use href="#i-printed"/></svg><i class="slash"></i></button>
+        <button class="icon-btn catalog-only auto-btn" id="autoscroll" title="Langsam durchblättern (stoppt, wenn die Maus bewegt wird)" aria-label="Langsam durchblättern" aria-pressed="false"><svg><use href="#i-play"/></svg></button>
         <button class="icon-btn catalog-only" id="shuffle" title="Neu mischen" aria-label="Neu mischen"><svg><use href="#i-shuffle"/></svg></button>
         <button class="icon-btn basket-btn" id="basket-btn" title="Druckliste" aria-label="Druckliste öffnen">
           <svg><use href="#i-print"/></svg><span class="badge" id="basket-count" hidden>0</span>
@@ -165,6 +168,6 @@
   <!-- wird nur beim Drucken sichtbar -->
   <div id="print-root" aria-hidden="true"></div>
 
-  <script type="module" src="assets/app.js?v=20261209"></script>
+  <script type="module" src="assets/app.js?v=20261209b"></script>
 </body>
 </html>
