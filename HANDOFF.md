@@ -15,7 +15,7 @@ Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetri
 
 ## Was die Seite kann
 
-- **Startseite:** großes *Bild des Tages*, je Tag stabil. Der Knopf **Drucken** druckt es auf eine A4-Seite, standardmäßig im Querformat (nur einzelne hohe Bilder im Hochformat), und zwar mit dem Original in voller Auflösung. **Anderes Bild** schlägt ein anderes vor. Gedruckte Bilder werden in `localStorage` (`sbg-printed`) gemerkt und nicht mehr vorgeschlagen. Bevorzugt werden Bilder mit mindestens 1.200 px Breite. Darunter liegen große Rubrik-Karten; Retro ist doppelt so breit und grün.
+- **Startseite:** großes *Bild des Tages*, je Tag stabil. Der Knopf **Drucken** druckt es auf eine A4-Seite, standardmäßig im Querformat (nur einzelne hohe Bilder im Hochformat), und zwar mit dem Original in voller Auflösung. **Anderes Bild** schlägt ein anderes vor. Gedruckte Bilder werden in `localStorage` (`sbg-printed`) gemerkt und nicht mehr vorgeschlagen. Bevorzugt werden Bilder mit mindestens 1.200 px Breite. Darunter liegen große Rubrik-Karten; alle gleich groß, Retro ist grün.
 - **Katalog** (`#k=<rubrik>`):
   - Typ-Chips mit Mini-Vorschau (`t=`), Jahrzehnt-Zeitleiste (`j=`) und Sortierung (`s=` mit den Werten `old`, `new`, `typ`).
   - Suche, Raster im Blocksatz, das beim Scrollen nachlädt.
@@ -118,6 +118,14 @@ Die Gesamtprüfung am 3. 12. mit echten Daten und Playwright verlief erfolgreich
    - Openverse-Suchen nach Fahrzeugtypen
    - ein „Lieblings“-Merker
    - eine eigene Ansicht „schon gedruckt“
+
+## Rechtliches und Sicherheit (8. 12. 2026)
+
+- **Urhebernennung:** `creditNodes` in `app.js` zeigt Urheber:in, Lizenz (verlinkt) und Quelle beim Bild des Tages (`#today-credit`) und in der Großansicht. Der Lizenz-Link kommt aus `licenseUrl` in `collect.js` (aus dem Lizenznamen abgeleitet; `lu` wird nur gespeichert, wenn er davon abweicht). Urhebertexte werden erst nach 300 Zeichen gekürzt. Commons-„Attribution“ heißt auf der Seite „Freie Nutzung mit Namensnennung“.
+- **Schriften** liegen in `assets/fonts/` (Barlow, OFL), es gibt keine Verbindung zu Google Fonts mehr. Nicht wieder extern einbinden (DSGVO).
+- **`impressum.html`:** Offenlegung nach § 25 MedienG und Datenschutzhinweis.
+- **Content-Security-Policy** als `<meta>` in `index.html`: nur eigene Skripte; Bilder von beliebigen https-Quellen; `fetch` nur zur eigenen Seite und zu `commons.wikimedia.org`. Neue Datenquellen im Browser dort ergänzen. Adressen aus fremden Daten laufen durch `safeUrl` (nur http/https).
+- **Werbung oder Verkauf nur nach Prüfung:** ~1.100 Flickr-Bilder sind „nicht kommerziell“ (NC).
 
 ## Arbeitsweise
 

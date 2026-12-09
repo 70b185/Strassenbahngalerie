@@ -348,7 +348,9 @@ body.is-home .tabs { visibility: hidden; }
   position: absolute; left: 22px; bottom: 22px; padding: 6px 12px 5px; border-radius: 5px;
   background: var(--accent); color: var(--cream); font: 700 20px/1 var(--sign); letter-spacing: .05em;
 }
-.today-actions { display: flex; flex-direction: column; gap: 14px; }
+.today-credit { grid-column: 1; margin: -12px 4px 0; color: var(--muted); font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.today-credit a, .lb-meta a, .foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.today-actions { display: flex; flex-direction: column; gap: 14px; grid-column: 2; grid-row: 1; }
 .big-btn {
   display: flex; align-items: center; gap: 14px; min-width: 250px; height: 88px; padding: 0 28px 0 22px;
   border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink);
@@ -367,7 +369,8 @@ body.is-home .tabs { visibility: hidden; }
 @media (max-width: 860px) {
   .today { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .today-frame { height: min(52vh, 520px); width: 100%; }
-  .today-actions { flex-direction: column; gap: 10px; }
+  .today-actions { flex-direction: column; gap: 10px; grid-column: 1; grid-row: auto; }
+  .today-credit { margin-top: -6px; }
   .big-btn { flex: none; min-width: 0; justify-content: center; height: 70px; font-size: 24px; padding: 0 14px; }
   .big-btn.print { height: 96px; font-size: 34px; }
   .big-btn.print svg, .big-btn svg { width: 32px; height: 32px; }
@@ -393,7 +396,6 @@ body.is-home .tabs { visibility: hidden; }
 .cat-label b { font: 700 26px/1 var(--sign); letter-spacing: .05em; text-transform: uppercase; }
 .cat-label small { margin-left: auto; font: 500 16px/1 var(--sign); opacity: .6; }
 /* Retro hervorheben: Sepia-Rahmen und Wagner-Grün */
-.cat-retro { grid-column: span 2; aspect-ratio: auto; min-height: 260px; }
 .cat-retro img { filter: sepia(.35) contrast(1.05); }
 .cat-retro .cat-label { background: var(--green); }
 .cat-retro .cat-label svg { background: var(--cream); color: var(--green); }
@@ -403,7 +405,6 @@ body.is-home .tabs { visibility: hidden; }
   .cat-label b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
   .cat-label svg { width: 20px; height: 20px; }
   .cat-label small { display: none; }
-  .cat-retro { min-height: 180px; }
 }
 
 /* Retro-Reiter in Wagner-Grün */

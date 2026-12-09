@@ -1,4 +1,4 @@
-import { unpack, compileSources, crawlCommons, finalize, decadeOf } from './collect.js';
+import { unpack, compileSources, crawlCommons, finalize, decadeOf, safeUrl } from './collect.js';
 
 const $ = (s) => document.querySelector(s);
 const ICONS = { links: 'i-link', gedruckt: 'i-printed', alle: 'i-alle', strassenbahn: 'i-strassenbahn', ubahn: 'i-ubahn', autobus: 'i-autobus', umland: 'i-umland', historisch: 'i-historisch', retro: 'i-retro' };
@@ -178,7 +178,7 @@ async function renderLinks() {
     for (const l of data.links.filter((x) => x.group === g.id)) {
       const a = document.createElement('a');
       a.className = 'link-card';
-      a.href = l.url;
+      a.href = safeUrl(l.url) || '#';
       a.target = '_blank';
       a.rel = 'noopener';
       let host = '';
@@ -270,6 +270,7 @@ function renderHome() {
     const tag = [yearText(r), r.vt[0]].filter(Boolean).join(' · ');
     $('#today-tag').textContent = tag;
     $('#today-tag').hidden = !tag;
+    $('#today-credit').replaceChildren(...creditNodes(r));
   }
   renderCats();
 }
@@ -554,9 +555,11 @@ function showCurrent() {
   hi.src = r.v;
   $('#lb-title').textContent = r.t;
   const res = r.w && r.h && !r.nd ? `${r.w} × ${r.h}` : '';
-  $('#lb-meta').textContent = [yearText(r), r.vt.join(', '), r.a, r.l, res].filter(Boolean).join(' · ');
-  $('#lb-source').href = r.p;
-  $('#lb-original').href = r.o;
+  const info = [yearText(r), r.vt.join(', '), res].filter(Boolean).join(' · ');
+  const credit = creditNodes(r);
+  $('#lb-meta').replaceChildren(...(info ? [info, ...(credit.length ? [' · '] : [])] : []), ...credit);
+  $('#lb-source').href = safeUrl(r.p) || '#';
+  $('#lb-original').href = safeUrl(r.o) || '#';
   updateAddBtn();
   updateDoneBtn();
   const { index, list } = state.lb;
@@ -647,7 +650,7 @@ async function printImages(recs, perPage) {
       img.src = printSrc(r);
       imgs.push({ img, r });
       const cap = document.createElement('figcaption');
-      cap.textContent = [r.t, yearText(r), r.a && `Foto: ${r.a}`, r.l].filter(Boolean).join(' · ');
+      cap.textContent = [r.t, yearText(r), r.a && `Foto: ${r.a}`, r.l && licenseText(r), r.lu || safeUrl(r.p)].filter(Boolean).join(' · ');
       fig.append(img, cap);
       pg.append(fig);
     }
@@ -677,6 +680,23 @@ async function printImages(recs, perPage) {
 window.addEventListener('afterprint', () => $('#print-root').replaceChildren());
 
 // ---------- Kleinkram ----------
+
+// Verständlicher Lizenzname (Commons liefert z. B. nur „Attribution“)
+const licenseText = (r) => (/^attribution$/i.test(r.l) ? 'Freie Nutzung mit Namensnennung' : r.l);
+
+/** Urheber:in + Lizenz (mit Link zum Lizenztext) + Link zur Quelle, als DOM-Knoten. */
+function creditNodes(r) {
+  const out = [];
+  if (r.a) out.push(`Foto: ${r.a}`);
+  if (r.l) {
+    const lu = safeUrl(r.lu);
+    if (lu) out.push(Object.assign(document.createElement('a'), { href: lu, target: '_blank', rel: 'noopener', textContent: licenseText(r) }));
+    else out.push(licenseText(r));
+  }
+  const p = safeUrl(r.p);
+  if (p) out.push(Object.assign(document.createElement('a'), { href: p, target: '_blank', rel: 'noopener', textContent: 'Quelle' }));
+  return out.flatMap((n, i) => (i ? [' · ', n] : [n]));
+}
 
 const yearText = (r) => (r.y ? String(r.y) : r.dec ? `${r.dec}er` : '');
 

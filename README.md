@@ -20,10 +20,10 @@ chrome --kiosk-printing https://70b185.github.io/Strassenbahngalerie/
 
 ## Woher die Bilder kommen
 
-Aus [Wikimedia Commons](https://commons.wikimedia.org), [Europeana](https://www.europeana.eu) (historische Archivfotos) und [Openverse](https://openverse.org). Es sind nur frei lizenzierte Bilder. Urheber:in und Lizenz stehen bei jedem Bild und auf jedem Ausdruck. Die Sammlung aktualisiert sich jeden Montag von selbst.
+Aus [Wikimedia Commons](https://commons.wikimedia.org), dem [Wien Museum](https://sammlung.wienmuseum.at) über den [Kulturpool](https://kulturpool.at), [Europeana](https://www.europeana.eu) (historische Archivfotos) und [Openverse](https://openverse.org). Es sind nur frei lizenzierte Bilder. Urheber:in, Lizenz (mit Link zum Lizenztext) und Quelle stehen bei jedem Bild, auch beim Bild des Tages, und auf jedem Ausdruck. Die Sammlung aktualisiert sich jeden Montag von selbst.
 
 Welche Quellen und Kategorien verwendet werden, steht in [`sources.json`](sources.json).
 
 ---
 
-Kein offizielles Angebot der Wiener Linien oder anderer Verkehrsbetriebe. Alle Fotos gehören ihren jeweiligen Urheber:innen.
+Impressum und Datenschutz: [`impressum.html`](impressum.html). Kein offizielles Angebot der Wiener Linien oder anderer Verkehrsbetriebe. Alle Fotos gehören ihren jeweiligen Urheber:innen.
