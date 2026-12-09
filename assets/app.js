@@ -150,6 +150,7 @@ function route() {
 }
 
 function show() {
+  stopAuto();
   const home = state.view === 'home';
   const links = state.view === 'links';
   $('#home').hidden = !home;
@@ -519,6 +520,7 @@ function renderTimeline(base) {
 // ---------- Großansicht ----------
 
 function openLightbox(list, i) {
+  stopAuto();
   state.lb = { list, index: i };
   $('#lightbox').hidden = false;
   document.body.style.overflow = 'hidden';
@@ -800,6 +802,66 @@ for (const b of document.querySelectorAll('#layout button')) {
     for (const x of document.querySelectorAll('#layout button')) x.setAttribute('aria-checked', String(x === b));
   };
 }
+
+// ---------- Auto-Scroll: ganz langsam durch die Übersicht ----------
+// Startet per Knopf, stoppt bei jeder Bewegung der Maus, Tippen, Taste oder Scrollrad.
+
+const AUTO_SPEED = 22;   // Pixel pro Sekunde
+const AUTO_GRACE = 1200; // ms nach dem Start, in denen Mausbewegungen noch nicht stoppen
+const auto = { on: false, raf: 0, last: 0, y: 0, seen: 0, since: 0, mx: null, my: null };
+const mouse = { x: null, y: null };
+
+function autoTick(t) {
+  if (!auto.on) return;
+  const dt = Math.min(t - (auto.last || t), 100);
+  auto.last = t;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  // Hat sich die Position von außen geändert (z. B. Sprung), dort weitermachen
+  if (Math.abs(scrollY - auto.seen) > 2) auto.y = scrollY;
+  auto.y = Math.min(auto.y + (AUTO_SPEED * dt) / 1000, max);
+  window.scrollTo({ top: auto.y, behavior: 'instant' });
+  auto.seen = scrollY;
+  if (auto.y >= max - 1 && state.shown >= state.list.length) { stopAuto(); toast('Ende der Liste'); return; }
+  auto.raf = requestAnimationFrame(autoTick);
+}
+
+function startAuto() {
+  if (auto.on || state.view !== 'catalog' || !$('#lightbox').hidden) return;
+  auto.on = true;
+  auto.last = 0;
+  auto.y = auto.seen = scrollY;
+  auto.since = performance.now();
+  auto.mx = mouse.x; auto.my = mouse.y;
+  updateAutoBtn();
+  toast(matchMedia('(hover: hover)').matches ? 'Maus bewegen zum Anhalten' : 'Tippen zum Anhalten', 2200);
+  auto.raf = requestAnimationFrame(autoTick);
+}
+
+function stopAuto() {
+  if (!auto.on) return;
+  auto.on = false;
+  cancelAnimationFrame(auto.raf);
+  updateAutoBtn();
+}
+
+function updateAutoBtn() {
+  const b = $('#autoscroll');
+  b.classList.toggle('on', auto.on);
+  b.setAttribute('aria-pressed', String(auto.on));
+  b.setAttribute('aria-label', auto.on ? 'Durchblättern anhalten' : 'Langsam durchblättern');
+  b.querySelector('use').setAttribute('href', auto.on ? '#i-pause' : '#i-play');
+}
+
+$('#autoscroll').onclick = (e) => { e.stopPropagation(); auto.on ? stopAuto() : startAuto(); };
+// Echte Mausbewegung (Browser melden beim Scrollen teils "Bewegungen" ohne Ortswechsel)
+document.addEventListener('mousemove', (e) => {
+  mouse.x = e.screenX; mouse.y = e.screenY;
+  if (!auto.on) return;
+  if (auto.mx == null || performance.now() - auto.since < AUTO_GRACE) { auto.mx = e.screenX; auto.my = e.screenY; return; }
+  if (Math.abs(e.screenX - auto.mx) + Math.abs(e.screenY - auto.my) > 3) stopAuto();
+}, { passive: true });
+for (const ev of ['wheel', 'touchstart', 'keydown']) document.addEventListener(ev, stopAuto, { passive: true, capture: true });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#autoscroll')) stopAuto(); }, { capture: true });
 
 updateBasketUi();
 load();

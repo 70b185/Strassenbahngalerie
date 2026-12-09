@@ -459,6 +459,8 @@ body.is-home .tabs { visibility: hidden; }
 .cat-gedruckt img { filter: grayscale(.4); }
 .tab-gedruckt { border-color: var(--green); color: var(--green); }
 .tab-gedruckt[aria-current="true"] { background: var(--green); border-color: var(--green); color: var(--cream); box-shadow: 0 2px 0 #2b4a39; }
+.auto-btn.on { color: var(--cream); background: var(--accent); }
+.auto-btn.on:hover { background: var(--accent-dark); }
 #lb-done.on { background: var(--green); }
 
 /* ---------- Links ---------- */
