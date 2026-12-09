@@ -652,7 +652,10 @@ async function printImages(recs, perPage) {
       img.src = printSrc(r);
       imgs.push({ img, r });
       const cap = document.createElement('figcaption');
-      cap.textContent = [r.t, yearText(r), r.a && `Foto: ${r.a}`, r.l && licenseText(r), r.lu || safeUrl(r.p)].filter(Boolean).join(' · ');
+      // Ab der Lizenz eine neue Zeile, damit die Bildunterschrift schmaler wird
+      const line1 = [r.t, yearText(r), r.a && `Foto: ${r.a}`].filter(Boolean).join(' · ');
+      const line2 = [r.l && licenseText(r), r.lu || safeUrl(r.p)].filter(Boolean).join(' · ');
+      cap.append(...[line1, line2].filter(Boolean).flatMap((t, i) => (i ? [document.createElement('br'), t] : [t])));
       fig.append(img, cap);
       pg.append(fig);
     }
