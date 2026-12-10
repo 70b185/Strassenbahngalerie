@@ -632,7 +632,25 @@ function openDrawer(open) {
 // ---------- Drucken ----------
 
 // Für den Druck immer die größte darstellbare Fassung verwenden
-const printSrc = (r) => (/\.tiff?$/i.test(r.o) ? r.v : r.o);
+/** Link für die Bildunterschrift im Druck: ohne https://, lesbar statt %-kodiert.
+ *  Bei Kacheln (2 oder 4 pro Seite) nur die Adresse der Quellseite, ohne Pfad. */
+function printLink(r, short) {
+  const u = short ? safeUrl(r.p) : r.lu || safeUrl(r.p);
+  if (!u) return '';
+  let s = u;
+  try { s = decodeURI(u); } catch { /* bleibt kodiert */ }
+  s = s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+  return short ? 'Quelle: ' + s.split('/')[0] : s;
+}
+
+// Für den Druck reichen 3840 px Breite (über 300 dpi auf A4). Riesige Originale (bis 20.000 px)
+// bremsen den Druck und werden z. B. in der Firefox-Druckvorschau beim Zoomen nur teilweise gezeichnet.
+const PRINT_WIDTH = 3840; // Wikimedia-Standardgröße
+function printSrc(r) {
+  if (/\.tiff?$/i.test(r.o)) return r.v;
+  if (r.w > PRINT_WIDTH && /(^|\/|-)\d+px-/.test(r.th || '')) return r.th.replace(/(\d+)px-(?!.*\d+px-)/, `${PRINT_WIDTH}px-`);
+  return r.o;
+}
 
 async function printImages(recs, perPage) {
   recs = recs.filter(Boolean);
@@ -654,7 +672,7 @@ async function printImages(recs, perPage) {
       const cap = document.createElement('figcaption');
       // Ab der Lizenz eine neue Zeile, damit die Bildunterschrift schmaler wird
       const line1 = [r.t, yearText(r), r.a && `Foto: ${r.a}`].filter(Boolean).join(' · ');
-      const line2 = [r.l && licenseText(r), r.lu || safeUrl(r.p)].filter(Boolean).join(' · ');
+      const line2 = [r.l && licenseText(r), printLink(r, perPage > 1)].filter(Boolean).join(' · ');
       cap.append(...[line1, line2].filter(Boolean).flatMap((t, i) => (i ? [document.createElement('br'), t] : [t])));
       fig.append(img, cap);
       pg.append(fig);
@@ -665,7 +683,7 @@ async function printImages(recs, perPage) {
   const hoch = perPage === 1 && recs[0].h > recs[0].w;
   let pageStyle = $('#print-page');
   if (!pageStyle) { pageStyle = document.createElement('style'); pageStyle.id = 'print-page'; document.head.append(pageStyle); }
-  pageStyle.textContent = `@page { size: A4 ${hoch ? 'portrait' : 'landscape'}; margin: 10mm; }`;
+  pageStyle.textContent = `@page { size: A4 ${hoch ? 'portrait' : 'landscape'}; margin: 0; }`;
   toast('Bild wird vorbereitet …', 0);
   await Promise.all(imgs.map(({ img, r }) => new Promise((res) => {
     const done = () => res();
