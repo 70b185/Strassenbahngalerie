@@ -643,7 +643,14 @@ function printLink(r, short) {
   return short ? 'Quelle: ' + s.split('/')[0] : s;
 }
 
-const printSrc = (r) => (/\.tiff?$/i.test(r.o) ? r.v : r.o);
+// Für den Druck reichen 3840 px Breite (über 300 dpi auf A4). Riesige Originale (bis 20.000 px)
+// bremsen den Druck und werden z. B. in der Firefox-Druckvorschau beim Zoomen nur teilweise gezeichnet.
+const PRINT_WIDTH = 3840; // Wikimedia-Standardgröße
+function printSrc(r) {
+  if (/\.tiff?$/i.test(r.o)) return r.v;
+  if (r.w > PRINT_WIDTH && /(^|\/|-)\d+px-/.test(r.th || '')) return r.th.replace(/(\d+)px-(?!.*\d+px-)/, `${PRINT_WIDTH}px-`);
+  return r.o;
+}
 
 async function printImages(recs, perPage) {
   recs = recs.filter(Boolean);
