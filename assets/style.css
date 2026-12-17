@@ -230,7 +230,12 @@ main { padding: 12px max(12px, env(safe-area-inset-left)) 40px; }
 .lb-low { filter: blur(0); }
 .lb-img:not(.ok) { opacity: 0; }
 .lb-low.hide { opacity: 0; }
-.lb-top { position: absolute; top: 12px; right: 12px; }
+.lb-top { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+#lb-midi:not(.on):not(.learn) { opacity: .55; }
+#lb-midi:hover { opacity: 1; }
+#lb-midi.on { background: var(--green); }
+#lb-midi.learn { background: var(--accent); animation: midi-blink 1s ease-in-out infinite; }
+@keyframes midi-blink { 50% { opacity: .5; } }
 .icon-btn.dark { color: var(--cream); background: rgba(255,255,255,.1); }
 .icon-btn.dark:hover { background: rgba(255,255,255,.2); }
 .icon-btn.dark.on { background: var(--accent); }

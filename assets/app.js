@@ -884,5 +884,99 @@ document.addEventListener('mousemove', (e) => {
 for (const ev of ['wheel', 'touchstart', 'keydown']) document.addEventListener(ev, stopAuto, { passive: true, capture: true });
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#autoscroll')) stopAuto(); }, { capture: true });
 
+// ---------- MIDI: ein Knopf am MIDI-Controller blättert in der Großansicht weiter ----------
+// Der Knopf in der Großansicht (#lb-midi) fragt den Browser nach MIDI-Zugriff und wartet dann
+// auf einen Tastendruck: Der erste gedrückte Knopf wird gemerkt (localStorage "sbg-midi") und
+// blättert ab dann zum nächsten Bild. Erneut auf #lb-midi tippen = anderen Knopf zuweisen.
+// Web MIDI gibt es in Chrome, Edge und Opera (Firefox nur mit Zusatz-Erlaubnis, Safari gar nicht)
+// und nur über HTTPS (GitHub Pages) oder localhost.
+
+const midi = { access: null, learn: false, btn: store('sbg-midi', null), last: 0 };
+
+// Liefert einen Schlüssel wie "note:0:60", wenn die Nachricht ein "Knopf gedrückt" ist, sonst null
+function midiPress(data) {
+  const [status, a = 0, b = 0] = data;
+  const kind = status & 0xf0;
+  const ch = status & 0x0f;
+  if (kind === 0x90 && b > 0) return `note:${ch}:${a}`;      // Note On (Velocity 0 = Note Off)
+  if (kind === 0xb0 && b > 0) return `cc:${ch}:${a}`;        // Control Change (Loslassen = 0)
+  if (kind === 0xc0) return `pc:${ch}:${a}`;                 // Program Change (Fußschalter)
+  return null;
+}
+
+function onMidiMessage(e) {
+  const key = midiPress(e.data);
+  if (!key) return;
+  if (midi.learn || !midi.btn) {
+    midi.btn = key;
+    midi.learn = false;
+    save('sbg-midi', key);
+    updateMidiBtn();
+    toast('MIDI-Knopf gespeichert');
+    return;
+  }
+  if (key !== midi.btn || $('#lightbox').hidden) return;
+  const now = performance.now();
+  if (now - midi.last < 120) return; // prellende Knöpfe
+  midi.last = now;
+  step(1);
+}
+
+function attachMidiInputs() {
+  if (!midi.access) return;
+  for (const input of midi.access.inputs.values()) input.onmidimessage = onMidiMessage;
+}
+
+async function connectMidi() {
+  if (midi.access) return true;
+  try {
+    midi.access = await navigator.requestMIDIAccess();
+  } catch {
+    return false;
+  }
+  attachMidiInputs();
+  midi.access.onstatechange = (e) => {
+    if (e.port.type === 'input' && e.port.state === 'connected') attachMidiInputs();
+    updateMidiBtn();
+  };
+  updateMidiBtn();
+  return true;
+}
+
+function midiInputCount() {
+  return midi.access ? [...midi.access.inputs.values()].filter((i) => i.state === 'connected').length : 0;
+}
+
+function updateMidiBtn() {
+  const b = $('#lb-midi');
+  const on = !!(midi.access && midi.btn && !midi.learn && midiInputCount());
+  b.classList.toggle('on', on);
+  b.classList.toggle('learn', midi.learn);
+  b.setAttribute('aria-pressed', String(on));
+  const label = midi.learn ? 'Jetzt Knopf am MIDI-Controller drücken'
+    : on ? 'MIDI-Knopf verbunden (tippen, um einen anderen Knopf zu wählen)'
+    : 'MIDI-Knopf verbinden';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+}
+
+if (navigator.requestMIDIAccess) {
+  $('#lb-midi').hidden = false;
+  $('#lb-midi').onclick = async () => {
+    if (midi.learn) { midi.learn = false; updateMidiBtn(); toast(null); return; }
+    if (!(await connectMidi())) { toast('Kein Zugriff auf MIDI erlaubt', 2600); return; }
+    if (!midiInputCount()) { toast('Kein MIDI-Gerät gefunden', 2600); return; }
+    midi.learn = true;
+    updateMidiBtn();
+    toast('Jetzt den Knopf am Controller drücken', 0);
+  };
+  // Schon einmal eingerichtet: ohne Nachfrage wieder verbinden, wenn der Browser es erlaubt
+  if (midi.btn) {
+    navigator.permissions?.query({ name: 'midi' })
+      .then((p) => { if (p.state === 'granted') connectMidi(); })
+      .catch(() => {});
+  }
+}
+
 updateBasketUi();
 load();
