@@ -1144,6 +1144,8 @@ if (navigator.bluetooth?.requestDevice) {
 // senden per POST, empfangen per EventSource. Das Gratis-Limit sind 250 Nachrichten am Tag,
 // deshalb wird bei schnellem Blättern höchstens einmal pro Sekunde das jeweils letzte Bild gesendet.
 
+// Abgeschaltet: ntfy.sh lehnt Nachrichten von fremden Webseiten ab (403). Erst mit einem anderen Dienst wieder einschalten.
+const PAIR_ENABLED = false;
 const PAIR_HOST = 'https://ntfy.sh';
 const PAIR_GAP = 1000;
 const PAIR_WAIT = 10000;
@@ -1274,7 +1276,8 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 
 // Schon einmal gekoppelt: beim Laden von selbst wieder verbinden
-if (pair.code) pairConnect(pair.code);
+$('#lb-pair').hidden = !PAIR_ENABLED;
+if (PAIR_ENABLED && pair.code) pairConnect(pair.code);
 
 updateBasketUi();
 load();
