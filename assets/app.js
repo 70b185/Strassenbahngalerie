@@ -525,6 +525,7 @@ function openLightbox(list, i) {
   $('#lightbox').hidden = false;
   document.body.style.overflow = 'hidden';
   showCurrent();
+  pairSendCurrent();
 }
 
 function closeLightbox() {
@@ -532,7 +533,8 @@ function closeLightbox() {
   document.body.style.overflow = '';
   $('#lb-img').removeAttribute('src');
   if (state.view === 'catalog') {
-    const t = document.querySelector(`.tile[data-i="${state.lb.index}"]`);
+    const id = lbCurrent()?.id;
+    const t = id && document.querySelector(`.tile[data-id="${CSS.escape(id)}"]`);
     t?.focus({ preventScroll: true });
     t?.scrollIntoView({ block: 'nearest' });
   }
@@ -576,6 +578,7 @@ function step(d) {
   state.lb.index = n;
   if (state.lb.list === state.list && n >= state.shown - 5) renderMore();
   showCurrent();
+  pairSendCurrent();
 }
 
 function updateAddBtn() {
@@ -799,6 +802,7 @@ $('#lightbox').addEventListener('touchend', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  if ($('#pair').open) return;
   if (!$('#lightbox').hidden) {
     if (e.key === 'Escape') closeLightbox();
     else if (e.key === 'ArrowLeft') step(-1);
@@ -1044,6 +1048,7 @@ async function bleConnect(device) {
   ble.connected = true;
   ble.retry = 0;
   updateBleBtn();
+  keepAwake();
 }
 
 function bleOnDisconnect() {
@@ -1118,6 +1123,145 @@ if (navigator.bluetooth?.requestDevice) {
       .catch(() => {});
   }
 }
+
+// ---------- Handy und PC koppeln ----------
+// Beide Geräte öffnen dieselbe Seite und teilen sich einen 8-stelligen Code (localStorage "sbg-pair").
+// Wird auf einem Gerät geblättert, zeigt das andere dasselbe Bild. So kann ein MIDI-Controller am
+// Handy hängen und trotzdem den PC mitsteuern. Übertragen wird über ntfy.sh (HTTPS, ohne Konto):
+// senden per POST, empfangen per EventSource. Das Gratis-Limit sind 250 Nachrichten am Tag,
+// deshalb wird bei schnellem Blättern höchstens einmal pro Sekunde das jeweils letzte Bild gesendet.
+
+const PAIR_HOST = 'https://ntfy.sh';
+const PAIR_GAP = 1000;
+const PAIR_WAIT = 10000;
+const randomDigits = (n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => x % 10).join('');
+const pair = { code: store('sbg-pair', null), me: randomDigits(12), es: null, peer: false, last: 0, timer: 0, wait: 0, applying: false };
+let wakeLock = null;
+
+async function pairPost(msg) {
+  if (!pair.code) return;
+  try {
+    const res = await fetch(`${PAIR_HOST}/sbg-${pair.code}?cache=no&firebase=no`, { method: 'POST', body: JSON.stringify({ f: pair.me, ...msg }) });
+    if (res.status === 429) toast('Kopplung: Limit für heute erreicht', 3000);
+    else if (!res.ok) pairStatus('Der Dienst ntfy.sh meldet einen Fehler.');
+  } catch {
+    pairStatus('ntfy.sh ist nicht erreichbar, vielleicht vom Netzwerk gesperrt.');
+  }
+}
+
+function pairSendCurrent() {
+  if (!pair.peer || pair.applying || pair.timer) return;
+  pair.timer = setTimeout(() => {
+    pair.timer = 0;
+    pair.last = Date.now();
+    const r = lbCurrent();
+    if (r) pairPost({ i: r.id });
+  }, Math.max(0, pair.last + PAIR_GAP - Date.now()));
+}
+
+function pairShow(id) {
+  const rec = state.all.find((r) => r.id === id);
+  if (!rec || lbCurrent()?.id === id) return;
+  // Ein noch nicht gesendetes eigenes Bild ist damit überholt
+  clearTimeout(pair.timer);
+  pair.timer = 0;
+  pair.applying = true;
+  if ($('#lightbox').hidden) {
+    const i = state.list.indexOf(rec);
+    if (i >= 0) openLightbox(state.list, i); else openLightbox([rec], 0);
+  } else {
+    const { list, index } = state.lb;
+    const i = list.indexOf(rec);
+    // Am anderen Gerät ist vielleicht eine andere Rubrik offen: Bild an dieser Stelle einfügen
+    state.lb = i >= 0 ? { list, index: i } : { list: list.toSpliced(index + 1, 0, rec), index: index + 1 };
+    showCurrent();
+  }
+  pair.applying = false;
+}
+
+function onPairMessage(e) {
+  let m;
+  try { m = JSON.parse(JSON.parse(e.data).message); } catch { return; }
+  if (!m || m.f === pair.me) return;
+  const fresh = !pair.peer;
+  clearTimeout(pair.wait);
+  pair.peer = true;
+  pairStatus('Verbunden. Beide Geräte blättern jetzt gemeinsam.', true);
+  if (fresh) toast('Geräte sind gekoppelt', 2600);
+  if (m.hello) pairPost({ ack: 1 });
+  if (typeof m.i === 'string') pairShow(m.i);
+}
+
+function pairStatus(text, ok = false) {
+  $('#pair-status').textContent = text;
+  $('#pair-status').classList.toggle('ok', ok);
+  $('#pair-off').hidden = !pair.peer;
+  const b = $('#lb-pair');
+  b.classList.toggle('on', pair.peer);
+  b.setAttribute('aria-pressed', String(pair.peer));
+}
+
+function pairConnect(code) {
+  pairDisconnect();
+  pair.code = code;
+  save('sbg-pair', code);
+  $('#pair-code').textContent = `${code.slice(0, 4)} ${code.slice(4)}`;
+  pairStatus('Warte auf das andere Gerät …');
+  const es = new EventSource(`${PAIR_HOST}/sbg-${code}/sse`);
+  pair.es = es;
+  es.onmessage = onPairMessage;
+  // Auch nach jedem Wiederverbinden melden, damit beide Seiten voneinander wissen
+  es.onopen = () => pairPost({ hello: 1 });
+  es.onerror = () => {
+    if (!pair.peer) pairStatus('ntfy.sh ist nicht erreichbar, vielleicht vom Netzwerk gesperrt.');
+    // Nach einem HTTP-Fehler gibt EventSource auf, dann später selbst neu versuchen
+    if (es.readyState === EventSource.CLOSED) setTimeout(() => { if (pair.es === es) pairConnect(code); }, 30000);
+  };
+}
+
+function pairDisconnect() {
+  pair.es?.close();
+  clearTimeout(pair.timer);
+  clearTimeout(pair.wait);
+  Object.assign(pair, { es: null, peer: false, timer: 0 });
+}
+
+function pairJoin() {
+  const code = $('#pair-input').value.replace(/\D/g, '');
+  if (code.length !== 8) { pairStatus('Der Code hat 8 Ziffern.'); return; }
+  $('#pair-input').value = '';
+  pairConnect(code);
+  pair.wait = setTimeout(() => {
+    if (!pair.peer) pairStatus('Das andere Gerät antwortet nicht. Ist dort die Seite offen und der Code richtig?');
+  }, PAIR_WAIT);
+}
+
+$('#lb-pair').onclick = () => {
+  if (!pair.es) pairConnect(pair.code || randomDigits(8));
+  $('#pair').showModal();
+};
+$('#pair-close').onclick = () => $('#pair').close();
+$('#pair').addEventListener('click', (e) => { if (e.target === $('#pair')) $('#pair').close(); });
+$('#pair-join').onclick = pairJoin;
+$('#pair-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') pairJoin(); });
+$('#pair-off').onclick = () => {
+  pairDisconnect();
+  pair.code = null;
+  save('sbg-pair', null);
+  pairStatus('');
+  $('#pair').close();
+  toast('Kopplung beendet');
+};
+
+// Mit verbundenem Bluetooth-Controller den Bildschirm anlassen: Schläft das Handy ein, reißt die Verbindung ab
+async function keepAwake() {
+  if (!ble.connected || document.hidden || !navigator.wakeLock || (wakeLock && !wakeLock.released)) return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); } catch { /* z. B. Energiesparmodus */ }
+}
+document.addEventListener('visibilitychange', keepAwake);
+
+// Schon einmal gekoppelt: beim Laden von selbst wieder verbinden
+if (pair.code) pairConnect(pair.code);
 
 updateBasketUi();
 load();
