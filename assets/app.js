@@ -912,6 +912,7 @@ function onMidiMessage(e) {
     midi.learn = false;
     save('sbg-midi', key);
     updateMidiBtn();
+    updateBleBtn();
     toast('MIDI-Knopf gespeichert');
     return;
   }
@@ -951,9 +952,9 @@ function updateMidiBtn() {
   const b = $('#lb-midi');
   const on = !!(midi.access && midi.btn && !midi.learn && midiInputCount());
   b.classList.toggle('on', on);
-  b.classList.toggle('learn', midi.learn);
+  b.classList.toggle('learn', midi.learn === 'midi');
   b.setAttribute('aria-pressed', String(on));
-  const label = midi.learn ? 'Jetzt Knopf am MIDI-Controller drücken'
+  const label = midi.learn === 'midi' ? 'Jetzt Knopf am MIDI-Controller drücken'
     : on ? 'MIDI-Knopf verbunden (tippen, um einen anderen Knopf zu wählen)'
     : 'MIDI-Knopf verbinden';
   b.title = label;
@@ -963,17 +964,157 @@ function updateMidiBtn() {
 if (navigator.requestMIDIAccess) {
   $('#lb-midi').hidden = false;
   $('#lb-midi').onclick = async () => {
-    if (midi.learn) { midi.learn = false; updateMidiBtn(); toast(null); return; }
+    if (midi.learn) { midi.learn = false; updateMidiBtn(); updateBleBtn(); toast(null); return; }
     if (!(await connectMidi())) { toast('Kein Zugriff auf MIDI erlaubt', 2600); return; }
     if (!midiInputCount()) { toast('Kein MIDI-Gerät gefunden', 2600); return; }
-    midi.learn = true;
+    midi.learn = 'midi';
     updateMidiBtn();
+    updateBleBtn();
     toast('Jetzt den Knopf am Controller drücken', 0);
   };
   // Schon einmal eingerichtet: ohne Nachfrage wieder verbinden, wenn der Browser es erlaubt
   if (midi.btn) {
     navigator.permissions?.query({ name: 'midi' })
       .then((p) => { if (p.state === 'granted') connectMidi(); })
+      .catch(() => {});
+  }
+}
+
+// ---------- Bluetooth-MIDI direkt im Browser (Web Bluetooth) ----------
+// Der Knopf #lb-ble verbindet einen Bluetooth-LE-MIDI-Controller direkt mit der Seite, ohne dass
+// Windows ihn koppeln oder als MIDI-Gerät kennen muss. Die Knopfdrücke laufen durch dieselbe
+// Logik wie bei Web MIDI (gemerkter Knopf in "sbg-midi"). Web Bluetooth gibt es in Chrome und
+// Edge (Windows, macOS, Android, ChromeOS), nicht in Firefox und Safari.
+
+const BLE_MIDI_SERVICE = '03b80e5a-ede8-4b33-a751-6ce34ec4c700';
+const BLE_MIDI_CHAR = '7772e5db-3868-4112-a1a9-f2669d106bf3';
+const ble = { device: null, connected: false, retry: 0 };
+
+// Anzahl der Datenbytes je Statusbyte
+function midiDataLen(status) {
+  if (status >= 0xf8) return 0;                       // Echtzeit (Clock, Start, Stop …)
+  if (status === 0xf1 || status === 0xf3) return 1;
+  if (status === 0xf2) return 2;
+  if (status >= 0xf4) return 0;
+  const k = status & 0xf0;
+  return k === 0xc0 || k === 0xd0 ? 1 : 2;
+}
+
+// Zerlegt ein BLE-MIDI-Paket (Kopfbyte, dann Zeitstempel + Nachrichten, auch "Running Status")
+function parseBleMidi(bytes, emit) {
+  let i = 1;
+  let status = 0;
+  while (i < bytes.length) {
+    if (bytes[i] & 0x80) {                // Zeitstempel-Byte
+      i++;
+      if (i >= bytes.length) break;
+      if (bytes[i] & 0x80) {
+        const s = bytes[i++];
+        if (s >= 0xf8) { emit([s]); continue; } // Echtzeit unterbricht den Running Status nicht
+        status = s;
+      }
+    }
+    if (!status) break;
+    if (status === 0xf0) {                // SysEx: bis zum Ende überspringen
+      while (i < bytes.length && bytes[i] !== 0xf7) i++;
+      i++;
+      status = 0;
+      continue;
+    }
+    const n = midiDataLen(status);
+    if (i + n > bytes.length) break;
+    emit([status, ...bytes.slice(i, i + n)]);
+    i += n;
+    if (status >= 0xf0) status = 0;       // Systemnachrichten haben keinen Running Status
+  }
+}
+
+function onBleData(e) {
+  const v = e.target.value;
+  const bytes = Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+  parseBleMidi(bytes, (data) => onMidiMessage({ data }));
+}
+
+async function bleConnect(device) {
+  const server = await device.gatt.connect();
+  const service = await server.getPrimaryService(BLE_MIDI_SERVICE);
+  const ch = await service.getCharacteristic(BLE_MIDI_CHAR);
+  ch.addEventListener('characteristicvaluechanged', onBleData);
+  await ch.startNotifications();
+  ble.connected = true;
+  ble.retry = 0;
+  updateBleBtn();
+}
+
+function bleOnDisconnect() {
+  ble.connected = false;
+  updateBleBtn();
+  // Kurz weg (Akku, Reichweite): ein paar Mal still neu verbinden
+  if (ble.device && ble.retry < 5) {
+    const wait = 1000 * 2 ** ble.retry++;
+    setTimeout(() => { if (!ble.connected && ble.device) bleConnect(ble.device).catch(bleOnDisconnect); }, wait);
+  } else if (ble.device) {
+    toast('Bluetooth-Controller getrennt', 2600);
+  }
+}
+
+async function bleUse(device) {
+  if (ble.device && ble.device !== device) ble.device.removeEventListener('gattserverdisconnected', bleOnDisconnect);
+  ble.device = device;
+  device.addEventListener('gattserverdisconnected', bleOnDisconnect);
+  await bleConnect(device);
+}
+
+function updateBleBtn() {
+  const b = $('#lb-ble');
+  if (b.hidden) return;
+  const on = ble.connected && !!midi.btn && midi.learn !== 'ble';
+  b.classList.toggle('on', on);
+  b.classList.toggle('learn', midi.learn === 'ble');
+  b.setAttribute('aria-pressed', String(on));
+  const label = midi.learn === 'ble' ? 'Jetzt Knopf am Bluetooth-Controller drücken'
+    : on ? 'Bluetooth-Controller verbunden (tippen, um einen anderen Knopf zu wählen)'
+    : 'Bluetooth-MIDI-Controller verbinden';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+}
+
+function bleLearn() {
+  midi.learn = 'ble';
+  updateBleBtn();
+  updateMidiBtn();
+  toast('Jetzt den Knopf am Controller drücken', 0);
+}
+
+if (navigator.bluetooth?.requestDevice) {
+  $('#lb-ble').hidden = false;
+  updateBleBtn();
+  $('#lb-ble').onclick = async () => {
+    if (midi.learn) { midi.learn = false; updateBleBtn(); updateMidiBtn(); toast(null); return; }
+    if (ble.connected) { bleLearn(); return; }
+    let device;
+    try {
+      // requestDevice muss direkt im Klick passieren (Nutzergeste)
+      device = await navigator.bluetooth.requestDevice({ filters: [{ services: [BLE_MIDI_SERVICE] }] });
+    } catch (err) {
+      if (err?.name === 'NotFoundError') return; // Auswahl abgebrochen
+      toast(err?.name === 'SecurityError' || err?.name === 'NotAllowedError'
+        ? 'Bluetooth ist hier nicht erlaubt' : 'Bluetooth nicht verfügbar', 2600);
+      return;
+    }
+    toast('Verbinde …', 0);
+    try {
+      await bleUse(device);
+    } catch {
+      toast('Verbindung fehlgeschlagen', 2600);
+      return;
+    }
+    if (midi.btn) toast('Bluetooth-Controller verbunden'); else bleLearn();
+  };
+  // Schon erlaubte Geräte beim Laden still wieder verbinden (wo der Browser getDevices kennt)
+  if (midi.btn && navigator.bluetooth.getDevices) {
+    navigator.bluetooth.getDevices()
+      .then((ds) => { const d = ds[0]; if (d) return bleUse(d); })
       .catch(() => {});
   }
 }

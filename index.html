@@ -10,7 +10,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://commons.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261209">
-  <link rel="stylesheet" href="assets/style.css?v=20261217">
+  <link rel="stylesheet" href="assets/style.css?v=20261223">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,6 +39,7 @@
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.7v.1"/></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
       <symbol id="i-midi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 20.5v-2h3v2"/><circle cx="7.5" cy="12" r=".6"/><circle cx="16.5" cy="12" r=".6"/><circle cx="9" cy="8.5" r=".6"/><circle cx="15" cy="8.5" r=".6"/><circle cx="12" cy="7" r=".6"/></symbol>
+      <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7.5 10 9-5 4.5v-18l5 4.5-10 9"/></symbol>
       <symbol id="i-l1" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="12" rx=".8"/></symbol>
       <symbol id="i-l2" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="5" rx=".8"/><rect x="8.5" y="13" width="7" height="5" rx=".8"/></symbol>
       <symbol id="i-l4" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.3" y="6" width="3.2" height="5" rx=".6"/><rect x="12.5" y="6" width="3.2" height="5" rx=".6"/><rect x="8.3" y="13" width="3.2" height="5" rx=".6"/><rect x="12.5" y="13" width="3.2" height="5" rx=".6"/></symbol>
@@ -128,6 +129,7 @@
     <button class="lb-nav lb-next" id="lb-next" aria-label="Nächstes Bild"><svg><use href="#i-right"/></svg></button>
     <div class="lb-top">
       <button class="icon-btn dark" id="lb-midi" hidden title="MIDI-Knopf verbinden" aria-label="MIDI-Knopf verbinden" aria-pressed="false"><svg><use href="#i-midi"/></svg></button>
+      <button class="icon-btn dark" id="lb-ble" hidden title="Bluetooth-MIDI-Controller verbinden" aria-label="Bluetooth-MIDI-Controller verbinden" aria-pressed="false"><svg><use href="#i-bt"/></svg></button>
       <button class="icon-btn dark" id="lb-close" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
     <div class="lb-bottom">
@@ -170,6 +172,6 @@
   <!-- wird nur beim Drucken sichtbar -->
   <div id="print-root" aria-hidden="true"></div>
 
-  <script type="module" src="assets/app.js?v=20261217"></script>
+  <script type="module" src="assets/app.js?v=20261223"></script>
 </body>
 </html>
