@@ -7,10 +7,10 @@
   <meta name="description" content="Bilder von Straßenbahnen, U-Bahnen und Autobussen in Wien und Umgebung – von früher bis heute, zum Ansehen und Ausdrucken.">
   <meta name="theme-color" content="#f2e8d5">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://commons.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data:; connect-src 'self' https://commons.wikimedia.org https://ntfy.sh; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <link rel="stylesheet" href="assets/fonts/fonts.css?v=20261209">
-  <link rel="stylesheet" href="assets/style.css?v=20261223">
+  <link rel="stylesheet" href="assets/style.css?v=20261223b">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -40,6 +40,7 @@
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
       <symbol id="i-midi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10.5 20.5v-2h3v2"/><circle cx="7.5" cy="12" r=".6"/><circle cx="16.5" cy="12" r=".6"/><circle cx="9" cy="8.5" r=".6"/><circle cx="15" cy="8.5" r=".6"/><circle cx="12" cy="7" r=".6"/></symbol>
       <symbol id="i-bt" viewBox="0 0 24 24"><path d="m7 7.5 10 9-5 4.5v-18l5 4.5-10 9"/></symbol>
+      <symbol id="i-pair" viewBox="0 0 24 24"><rect x="2.5" y="5" width="13" height="9.5" rx="1.5"/><path d="M6 18.5h6M9 14.5v4"/><rect x="15" y="9.5" width="6.5" height="11" rx="1.5"/></symbol>
       <symbol id="i-l1" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="12" rx=".8"/></symbol>
       <symbol id="i-l2" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.5" y="6" width="7" height="5" rx=".8"/><rect x="8.5" y="13" width="7" height="5" rx=".8"/></symbol>
       <symbol id="i-l4" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1.5"/><rect x="8.3" y="6" width="3.2" height="5" rx=".6"/><rect x="12.5" y="6" width="3.2" height="5" rx=".6"/><rect x="8.3" y="13" width="3.2" height="5" rx=".6"/><rect x="12.5" y="13" width="3.2" height="5" rx=".6"/></symbol>
@@ -130,6 +131,7 @@
     <div class="lb-top">
       <button class="icon-btn dark" id="lb-midi" hidden title="MIDI-Knopf verbinden" aria-label="MIDI-Knopf verbinden" aria-pressed="false"><svg><use href="#i-midi"/></svg></button>
       <button class="icon-btn dark" id="lb-ble" hidden title="Bluetooth-MIDI-Controller verbinden" aria-label="Bluetooth-MIDI-Controller verbinden" aria-pressed="false"><svg><use href="#i-bt"/></svg></button>
+      <button class="icon-btn dark" id="lb-pair" title="Handy und PC koppeln" aria-label="Handy und PC koppeln" aria-pressed="false"><svg><use href="#i-pair"/></svg></button>
       <button class="icon-btn dark" id="lb-close" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
     </div>
     <div class="lb-bottom">
@@ -146,6 +148,24 @@
       </div>
     </div>
   </div>
+
+  <!-- Handy und PC koppeln -->
+  <dialog class="pair" id="pair" aria-labelledby="pair-title">
+    <div class="pair-head">
+      <strong id="pair-title">Handy und PC koppeln</strong>
+      <button class="icon-btn" id="pair-close" aria-label="Schließen"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p>Diesen Code am anderen Gerät eingeben:</p>
+    <output class="pair-code" id="pair-code"></output>
+    <label for="pair-input">Oder den Code vom anderen Gerät hier eingeben:</label>
+    <div class="pair-row">
+      <input id="pair-input" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="0000 0000">
+      <button class="pill-btn" id="pair-join">Koppeln</button>
+    </div>
+    <p class="pair-status" id="pair-status" role="status"></p>
+    <button class="pair-off" id="pair-off">Kopplung beenden</button>
+    <p class="pair-note">Die Bildauswahl läuft dabei über den Dienst ntfy.sh. <a href="impressum.html">Datenschutz</a></p>
+  </dialog>
 
   <!-- Druckliste -->
   <aside class="drawer" id="drawer" hidden aria-label="Druckliste">
@@ -172,6 +192,6 @@
   <!-- wird nur beim Drucken sichtbar -->
   <div id="print-root" aria-hidden="true"></div>
 
-  <script type="module" src="assets/app.js?v=20261223"></script>
+  <script type="module" src="assets/app.js?v=20261223b"></script>
 </body>
 </html>
