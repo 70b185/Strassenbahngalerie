@@ -895,15 +895,28 @@ document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#autosc
 // Web MIDI gibt es in Chrome, Edge und Opera (Firefox nur mit Zusatz-Erlaubnis, Safari gar nicht)
 // und nur über HTTPS (GitHub Pages) oder localhost.
 
-const midi = { access: null, learn: false, btn: store('sbg-midi', null), last: 0 };
+// Controller mit MPE (z. B. ROLI Lightpad) schicken jede Berührung auf einem anderen Kanal und dazu laufend
+// Bewegungsdaten. Bei Noten zählt deshalb nur die Tonhöhe, und diese Control Changes sind nie ein Knopf:
+// Dateneingabe/RPN (MPE-Einrichtung), CC 74 (Fingerbewegung), Kanal-Modus
+const NOT_A_BUTTON = (cc) => cc === 6 || cc === 38 || cc === 74 || (cc >= 96 && cc <= 101) || cc >= 120;
 
-// Liefert einen Schlüssel wie "note:0:60", wenn die Nachricht ein "Knopf gedrückt" ist, sonst null
+// Früher gespeicherte Knöpfe ("note:0:60", "cc:3:74") auf das jetzige Format bringen
+function loadMidiBtn() {
+  const [kind, ch, nr] = String(store('sbg-midi', null) ?? '').split(':');
+  if (kind === 'cc' && NOT_A_BUTTON(+nr)) return null;
+  if (kind === 'note') return `note:${nr ?? ch}`;
+  return nr ? `${kind}:${ch}:${nr}` : null;
+}
+
+const midi = { access: null, learn: false, btn: loadMidiBtn(), last: 0 };
+
+// Liefert einen Schlüssel wie "note:60", wenn die Nachricht ein "Knopf gedrückt" ist, sonst null
 function midiPress(data) {
   const [status, a = 0, b = 0] = data;
   const kind = status & 0xf0;
   const ch = status & 0x0f;
-  if (kind === 0x90 && b > 0) return `note:${ch}:${a}`;      // Note On (Velocity 0 = Note Off)
-  if (kind === 0xb0 && b > 0) return `cc:${ch}:${a}`;        // Control Change (Loslassen = 0)
+  if (kind === 0x90 && b > 0) return `note:${a}`;            // Note On (Velocity 0 = Note Off)
+  if (kind === 0xb0 && b > 0 && !NOT_A_BUTTON(a)) return `cc:${ch}:${a}`;        // Control Change (Loslassen = 0)
   if (kind === 0xc0) return `pc:${ch}:${a}`;                 // Program Change (Fußschalter)
   return null;
 }
@@ -1131,6 +1144,8 @@ if (navigator.bluetooth?.requestDevice) {
 // senden per POST, empfangen per EventSource. Das Gratis-Limit sind 250 Nachrichten am Tag,
 // deshalb wird bei schnellem Blättern höchstens einmal pro Sekunde das jeweils letzte Bild gesendet.
 
+// Abgeschaltet: ntfy.sh lehnt Nachrichten von fremden Webseiten ab (403). Erst mit einem anderen Dienst wieder einschalten.
+const PAIR_ENABLED = false;
 const PAIR_HOST = 'https://ntfy.sh';
 const PAIR_GAP = 1000;
 const PAIR_WAIT = 10000;
@@ -1261,7 +1276,8 @@ async function keepAwake() {
 document.addEventListener('visibilitychange', keepAwake);
 
 // Schon einmal gekoppelt: beim Laden von selbst wieder verbinden
-if (pair.code) pairConnect(pair.code);
+$('#lb-pair').hidden = !PAIR_ENABLED;
+if (PAIR_ENABLED && pair.code) pairConnect(pair.code);
 
 updateBasketUi();
 load();
