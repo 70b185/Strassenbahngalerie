@@ -4,14 +4,14 @@ Stand: 4. Dezember 2026 · Live: <https://70b185.github.io/Strassenbahngalerie/>
 
 ## Worum es geht
 
-Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetriebe rund um Wien), gedacht für **einen Menschen mit Behinderung, der jeden Tag ein neues Bild ausdrucken möchte**. Es gibt keinen Dienst, der solche Bilder sinnvoll sammelt und so zeigt, dass man nicht überfordert wird. Daraus folgen die Leitlinien:
+Eine Bildergalerie von Wiener Verkehrsmitteln (Wiener Linien, dazu Verkehrsbetriebe rund um Wien), gedacht zum **Durchblättern und täglichen Ausdrucken**. Es gibt keinen Dienst, der solche Bilder sinnvoll sammelt und übersichtlich zeigt. Daraus folgen die Leitlinien:
 
 - **Wenig Schrift, große Knöpfe, Bilder im Mittelpunkt.** Die Startseite muss ohne Lesen bedienbar sein.
 - **Ein vorsortierter Katalog** ähnlich der Google-Bildersuche: Rubriken, Fahrzeugtyp, Jahrzehnt, Sortierung.
 - **Nur Bilder, die wirklich dazugehören.** Lieber weniger als falsche.
 - **Bestmögliche Auflösung** für Druck und Download, auch wenn die Qualität sonst zweitrangig ist.
 - **Retro ist ein Schwerpunkt.** Die Gestaltung ist an Wien angelehnt und leicht retro: Wiener Rot, Creme, Wagner-Grün, ein Logo wie ein altes Zielschild, Rubriken wie Emailschilder. **Keine Logos der Wiener Linien** und kein Auftreten als offizielles Angebot.
-- Der Nutzer schreibt Deutsch, Antworten und Texte auf der Seite ebenfalls auf Deutsch.
+- Antworten und Texte auf der Seite sind auf Deutsch.
 
 ## Was die Seite kann
 

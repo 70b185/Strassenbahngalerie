@@ -2,7 +2,7 @@
 
 **👉 Zur Galerie: [70b185.github.io/Strassenbahngalerie](https://70b185.github.io/Strassenbahngalerie/)**
 
-Bilder von Straßenbahn, U-Bahn und Autobus in Wien und Umgebung, von früher bis heute. Gedacht für jemanden, der jeden Tag ein neues Bild ausdrucken möchte, ohne von einer Bildersuche überfordert zu werden.
+Bilder von Straßenbahn, U-Bahn und Autobus in Wien und Umgebung, von früher bis heute. Übersichtlich sortiert, mit einem neuen Bild zum Ausdrucken für jeden Tag.
 
 ## So geht's
 
